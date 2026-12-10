@@ -606,47 +606,47 @@ ROOMS = {
 
 def core_room(wing):
     """The wing's heart: a round-ish chamber with the Wing Core on a dais, DOOR gates in the doorway, and a vault alcove opened by clearing the waves."""
-    t = T(21, 14, 21)
+    t = T(19, 14, 19)
     p = room_shell(t, wing, door_n=1, door_s=None, door_w=False, door_e=False)
-    c = 10
+    c = 9
     t.fill(c - 2, 0, c - 2, c + 2, 1, c + 2, p["trim"])
     t.fill(c - 1, 1, c - 1, c + 1, 1, c + 1, p["accent"])
     t.set(c, 2, c, f"{NS}:wing_core", {"id": f"{NS}:wing_core", "Wing": wing})
-    for (x, z) in [(4, 4), (16, 4), (4, 16), (16, 16)]:
+    for (x, z) in [(4, 4), (14, 4), (4, 14), (14, 14)]:
         t.fill(x, 1, z, x, 12, z, p["pillar"])
-        t.set(x, 6, z + 1 if z < 10 else z - 1, p["light"])
-    alcove_north_wall(t, c, 0, 20, p)
-    chest(t, 2, 1, 18, "supply", "east")
+        t.set(x, 6, z + 1 if z < 9 else z - 1, p["light"])
+    alcove_north_wall(t, c, 0, 18, p)
+    chest(t, 2, 1, 16, "supply", "east")
     t.fill(c - 1, 1, 0, c + 1, 3, 0, gate("door", True))
     t.jigsaw(c, 1, 0, "north_up", final=gate("door", True))
     return t
 
 
 def corridor(wing, step, variant):
-    """7 x 7 x 7 corridor. Variants: plain, ambush, spawner, vented (wind), flooded floor."""
+    """7 x 7 x 5 corridor. Variants: plain, ambush, spawner, vented (wind), flooded floor."""
     p = PAL[wing]
-    t = T(7, 7, 7)
-    t.box(0, 0, 0, 6, 6, 6, p["wall"], floor=p["floor"], ceil=p["wall"])
-    t.fill(2, 1, 0, 4, 3, 0, "air"); t.fill(2, 1, 6, 4, 3, 6, "air")
-    t.fill(1, 1, 1, 5, 5, 5, "air")
+    t = T(7, 7, 5)
+    t.box(0, 0, 0, 6, 6, 4, p["wall"], floor=p["floor"], ceil=p["wall"])
+    t.fill(2, 1, 0, 4, 3, 0, "air"); t.fill(2, 1, 4, 4, 3, 4, "air")
+    t.fill(1, 1, 1, 5, 5, 3, "air")
     for x in (1, 5):
-        t.fill(x, 1, 3, x, 5, 3, p["pillar"])
-    t.set(3, 6, 3, p["light"])
+        t.fill(x, 1, 2, x, 5, 2, p["pillar"])
+    t.set(3, 6, 2, p["light"])
     t.set(3, 6, 1, emitter(THEME[wing]))
     if variant == "ambush":
-        ambush(t, 3, 0, 3, wing, count=2)
+        ambush(t, 3, 0, 2, wing, count=2)
     elif variant == "spawner":
         mob = {"wind": "stray", "forge": "husk", "flooded": "drowned", "maze": "spider"}[wing]
         spawner(t, 1, 1, 1, wing, mob)
-        chest(t, 5, 1, 1, "corridor", "west")
+        chest(t, 5, 1, 3, "corridor", "west")
     elif variant == "vented" and wing == "wind":
-        vent(t, 3, 0, 5, "up", rng_=3, power=0.5, on=20, off=40)
+        vent(t, 3, 0, 3, "up", rng_=3, power=0.5, on=20, off=40)
     elif variant == "flooded" and wing == "flooded":
-        t.fill(1, 0, 1, 5, 0, 5, "water[level=0]")
-        t.fill(2, 0, 1, 4, 0, 5, p["floor"])
+        t.fill(1, 0, 1, 5, 0, 3, "water[level=0]")
+        t.fill(2, 0, 1, 4, 0, 3, p["floor"])
     t.jigsaw(3, 1, 0, "north_up")
     nxt = f"{NS}:{wing}/room_{step}" if step <= 3 else f"{NS}:{wing}/core"
-    t.jigsaw(3, 1, 6, "south_up", pool=nxt, priority=5)
+    t.jigsaw(3, 1, 4, "south_up", pool=nxt, priority=5)
     return t
 
 
@@ -896,7 +896,7 @@ def spawner_configs(base, with_keys):
                     json.dump(cfg, f, indent=2)
 
 
-def structure_json(base, size_depth=20, distance=128):
+def structure_json(base, size_depth=20, distance=116):
     path = os.path.join(base, NS, "worldgen", "structure", "reforged_trial_chambers.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -909,7 +909,7 @@ def structure_json(base, size_depth=20, distance=128):
             "start_pool": f"{NS}:atrium",
             "size": size_depth,
             "start_height": {"absolute": -30},
-            "max_distance_from_center": distance,
+            "max_distance_from_center": distance,  # 116 is the most allowed with "encapsulate" (128 incl. its 12-block margin)
             "use_expansion_hack": False,
         }, f, indent=2)
 
