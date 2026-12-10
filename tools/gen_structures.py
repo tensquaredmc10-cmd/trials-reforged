@@ -244,6 +244,7 @@ def room_shell(t, theme, door_n=None, door_s=None, door_w=True, door_e=True, flo
 
 
 def room_links(t, wing, step, entry_y=1, exit_y=1, sides=True, exit_=True):
+    entry_y = 1 if entry_y is None else entry_y
     cx, cz = t.w // 2, t.d // 2
     t.jigsaw(cx, entry_y, 0, "north_up")
     if exit_:
@@ -300,15 +301,9 @@ def room_wind_targets(wing, step):
     vent(t, 9, 4, 9, "up", rng_=6, power=0.6, on=20, off=60)
     spawner(t, 3, 1, 14, wing, "breeze")
     chest(t, 15, 1, 3, "supply", "west")
-    alcove_north_wall(t, 9, 0, D - 1, p)
-    t.fill(8, 1, D - 1, 10, 3, D - 1, p["wall"])  # alcove takes the south wall: exit goes through the east side
+    alcove_north_wall(t, 14, 0, D - 1, p)
     puzzle(t, 9, 0, 9, "TARGETS", radius=9)
-    cx = t.w // 2
-    t.jigsaw(cx, 1, 0, "north_up")
-    t.jigsaw(0, 1, 9, "west_up", pool=f"{NS}:{wing}/side")
-    # exit on the east wall
-    t.fill(W - 1, 1, 8, W - 1, 3, 10, "air")
-    t.jigsaw(W - 1, 1, 9, "east_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    room_links(t, wing, step)  # straight through: entry north, exit south, sides west/east
     return t
 
 
@@ -355,18 +350,17 @@ def room_forge_pistons(wing, step):
     rng.shuffle(order)
     for i, blk in enumerate(order):
         z = 14 + (i % 2) * 2
-        x = 3 + i * 2
-        t.set(x, 1, D - 3, blk)
-        t.set(x, 2, D - 3, "lever[face=floor,facing=north,powered=false]")
+        x = 2 + i * 2
+        t.set(x, 1, D - 4, blk)
+        t.set(x, 2, D - 4, "lever[face=floor,facing=north,powered=false]")
     alcove_north_wall(t, 14, 0, D - 1, p)
-    puzzle(t, 9, 0, 15, "LEVER_ORDER", radius=6)
+    puzzle(t, 5, 0, 15, "LEVER_ORDER", radius=6)
     chest(t, 2, 1, 2, "supply", "east")
     spawner(t, 16, 1, 3, wing, "husk")
-    cx = t.w // 2
-    t.jigsaw(cx, 1, 0, "north_up")
-    t.fill(0, 1, 15, 0, 3, 17, "air")
-    t.jigsaw(0, 1, 16, "west_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
     t.fill(W - 1, 1, 8, W - 1, 3, 10, "air")
+    t.jigsaw(9, 1, 0, "north_up")
+    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
     t.jigsaw(W - 1, 1, 9, "east_up", pool=f"{NS}:{wing}/side")
     return t
 
@@ -410,13 +404,11 @@ def room_forge_bulbs(wing, step):
     t.fill(4, 1, 8, 6, 2, 10, p["pillar"]); t.fill(12, 1, 8, 14, 2, 10, p["pillar"])
     spawner(t, 5, 3, 9, wing, "husk")
     spawner(t, 13, 3, 9, wing, "cave_spider")
-    alcove_north_wall(t, 9, 0, D - 1, p)
-    t.fill(8, 1, D - 1, 10, 3, D - 1, p["wall"])
+    alcove_north_wall(t, 14, 0, D - 1, p)
     cx = t.w // 2
     t.jigsaw(cx, 1, 0, "north_up")
-    t.jigsaw(0, 1, 9, "west_up", pool=f"{NS}:{wing}/side")
-    t.fill(W - 1, 1, 8, W - 1, 3, 10, "air")
-    t.jigsaw(W - 1, 1, 9, "east_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
+    room_links(t, wing, step, entry_y=None)
     # the lit-wall LIGHTS_OUT puzzle must sit 4 blocks south of the room entrance: move the entry door to fit
     return t
 
@@ -469,12 +461,10 @@ def room_flooded_sluice(wing, step):
         t.set(x, 2, 10, "lever[face=floor,facing=north,powered=false]")
     puzzle(t, 9, 0, 10, "LEVER_ORDER", radius=6)
     spawner(t, 9, 1, 4, wing, "drowned")
-    alcove_north_wall(t, 9, 0, D - 1, p)
-    t.fill(8, 1, D - 1, 10, 3, D - 1, p["wall"])
+    alcove_north_wall(t, 14, 0, D - 1, p)
     t.jigsaw(9, 1, 0, "north_up")
-    t.jigsaw(0, 1, 9, "west_up", pool=f"{NS}:{wing}/side")
-    t.fill(W - 1, 1, 8, W - 1, 3, 10, "air")
-    t.jigsaw(W - 1, 1, 9, "east_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
+    room_links(t, wing, step, entry_y=None)
     return t
 
 
@@ -572,12 +562,10 @@ def room_maze_lights(wing, step):
         t.fill(x, 1, z, x, r.randrange(1, 4), z, CRACKED if r.random() < 0.6 else "tuff")
     spawner(t, 4, 1, 12, wing, "zombie")
     spawner(t, 14, 1, 12, wing, "cave_spider")
-    alcove_north_wall(t, 9, 0, D - 1, p)
-    t.fill(8, 1, D - 1, 10, 3, D - 1, p["wall"])
+    alcove_north_wall(t, 14, 0, D - 1, p)
     t.jigsaw(9, 1, 0, "north_up")
-    t.jigsaw(0, 1, 9, "west_up", pool=f"{NS}:{wing}/side")
-    t.fill(W - 1, 1, 8, W - 1, 3, 10, "air")
-    t.jigsaw(W - 1, 1, 9, "east_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
+    room_links(t, wing, step, entry_y=None)
     return t
 
 
