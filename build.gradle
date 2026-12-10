@@ -32,6 +32,7 @@ loom {
             inherit client
             name "Client Game Test"
             vmArg "-Dfabric.client.gametest"
+            vmArg "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
             runDir "build/clientgametest"
         }
     }
