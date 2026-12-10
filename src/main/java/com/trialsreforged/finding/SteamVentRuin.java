@@ -38,16 +38,15 @@ final class SteamVentRuin {
         int wallZ = atrium.minZ();                             // the atrium's north wall plane: the ladder's backing
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
         int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, cx, cz);
-        if (top > floor + 1) {                                 // under water: no vent (the compass and maps still work)
-            com.trialsreforged.TrialsReforged.LOG.info("No steam vent above the chamber at {} {}: it's under water", cx, cz);
-            return;
-        }
-        if (top <= atrium.maxY() + 4) return;                  // no room above the chamber
+        // Under water the shaft becomes a tower: its walls hold the sea back and the ruin sits on top, just above the waves.
+        boolean water = top > floor + 1;
+        int fy = water ? top : top - 1;                        // the platform's own level
+        if (fy <= atrium.maxY() + 4) return;                   // no room above the chamber
         RandomSource r = RandomSource.create(BlockPos.asLong(cx, 0, cz));
 
         // ---- the shaft: lined with tuff bricks, a lit copper bulb every 8 blocks, ladder on the north side
         BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH);
-        for (int y = atrium.maxY() + 1; y < top; y++) {
+        for (int y = atrium.maxY() + 1; y <= fy; y++) {
             for (int dx = -2; dx <= 2; dx++)
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos p = new BlockPos(cx + dx, y, cz + dz);
@@ -71,7 +70,6 @@ final class SteamVentRuin {
         }
 
         // ---- the ruin on the surface
-        int fy = top - 1;
         for (int dx = -4; dx <= 4; dx++)
             for (int dz = -4; dz <= 4; dz++) {
                 if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) continue;       // the shaft mouth

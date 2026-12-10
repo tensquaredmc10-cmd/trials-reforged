@@ -136,12 +136,17 @@ public class SovereignClientTest implements FabricClientGameTest {
             });
             if (spots.length == 13) {
                 if (spots[9] != Integer.MIN_VALUE) {
-                    int vx = spots[9], vy = spots[10], vz = spots[11];
-                    s.runCommand("tp @p " + (vx + 11) + " " + (vy + 7) + " " + (vz + 11) + " 135 22");
-                    ctx.waitTicks(140);
+                    int vx = spots[9], vz = spots[11];
+                    ctx.runOnClient(mc -> { if (mc.player != null) mc.player.getAbilities().flying = true; });
+                    s.runCommand("tp @p " + (vx + 11) + " 100 " + (vz + 11) + " 135 22");
+                    ctx.waitTicks(140);   // the chunks load, and the ruin gets built
+                    int vy = s.computeOnServer(server -> server.overworld().getHeight(
+                            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, vx + 3, vz + 3));
+                    s.runCommand("tp @p " + (vx + 11) + " " + (vy + 4) + " " + (vz + 11) + " 135 18");
+                    ctx.waitTicks(40);
                     sp.getClientWorld().waitForChunksRender();
                     ctx.takeScreenshot("steam_vent_ruin");
-                    s.runCommand("tp @p " + vx + ".5 " + (vy + 3) + " " + (vz + 3) + ".5 180 72");
+                    s.runCommand("tp @p " + vx + ".5 " + (vy - 3) + " " + (vz + 3) + ".5 180 72");
                     ctx.waitTicks(30);
                     ctx.takeScreenshot("vent_shaft");
                     s.runCommand("tp @p " + vx + ".5 " + (spots[12] + 10) + " " + (vz + 7) + ".5 180 -35");
