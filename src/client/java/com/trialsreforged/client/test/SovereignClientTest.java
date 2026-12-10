@@ -140,7 +140,7 @@ public class SovereignClientTest implements FabricClientGameTest {
                         .getOrThrow(com.trialsreforged.chamber.Chambers.STRUCTURE);
                 var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
                         net.minecraft.core.HolderSet.direct(holder), net.minecraft.core.BlockPos.ZERO, 100, false);
-                String[] want = {"wind/room_", "forge/room_", "flooded/room_", "maze/room_", "wind/core", "forge/core", "side_secret", "shaft"};
+                String[] want = {"wind/room_", "forge/room_", "flooded/room_", "maze/room_", "wind/core", "forge/core", "side_secret", "forge/hall_plain", "maze/hall_", "flooded/hall_sink"};
                 int[] out = new int[want.length * 4];
                 java.util.Arrays.fill(out, Integer.MIN_VALUE);
                 if (found == null) return out;
@@ -157,7 +157,7 @@ public class SovereignClientTest implements FabricClientGameTest {
                 }
                 return out;
             });
-            String[] roomNames = {"wind_wing_room", "forge_wing_room", "flooded_wing_room", "maze_wing_room", "wind_wing_core", "forge_wing_core", "secret_room", "arena_shaft"};
+            String[] roomNames = {"wind_wing_room", "forge_wing_room", "flooded_wing_room", "maze_wing_room", "wind_wing_core", "forge_wing_core", "secret_room", "forge_hallway", "maze_hallway", "flooded_hallway_stairs"};
             for (int i = 0; i < roomNames.length; i++) {
                 if (rooms[i * 4] == Integer.MIN_VALUE) continue;
                 int x = rooms[i * 4], y = rooms[i * 4 + 1], z0 = rooms[i * 4 + 2], z1 = rooms[i * 4 + 3];

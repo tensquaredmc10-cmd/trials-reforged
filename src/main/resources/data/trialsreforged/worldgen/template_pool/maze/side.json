@@ -54,6 +54,15 @@
         "projection": "rigid",
         "processors": "minecraft:empty"
       }
+    },
+    {
+      "weight": 10,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "trialsreforged:plug",
+        "projection": "rigid",
+        "processors": "minecraft:empty"
+      }
     }
   ]
 }

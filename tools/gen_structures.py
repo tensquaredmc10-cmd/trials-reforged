@@ -20,6 +20,7 @@ Coordinates inside a template: x = east, y = up, z = south. Rooms are entered fr
 import json
 import os
 import random
+import zlib
 import nbtlib
 from nbtlib import Compound, List, Int, String, Byte, Float
 
@@ -500,7 +501,7 @@ def room_links(t, wing, step, entry_y=1, exit_y=1, sides=True, exit_=True):
     cx, cz = t.w // 2, t.d // 2
     t.jigsaw(cx, entry_y, 0, "north_up")
     if exit_:
-        t.jigsaw(cx, exit_y, t.d - 1, "south_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+        t.jigsaw(cx, exit_y, t.d - 1, "south_up", pool=f"{NS}:{wing}/side", priority=5)
     if sides:
         t.jigsaw(0, 1, cz, "west_up", pool=f"{NS}:{wing}/side")
         t.jigsaw(t.w - 1, 1, cz, "east_up", pool=f"{NS}:{wing}/side")
@@ -612,7 +613,7 @@ def room_forge_pistons(wing, step):
     t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
     t.fill(W - 1, 1, 8, W - 1, 3, 10, "air")
     t.jigsaw(9, 1, 0, "north_up")
-    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/side", priority=5)
     t.jigsaw(W - 1, 1, 9, "east_up", pool=f"{NS}:{wing}/side")
     return t
 
@@ -690,7 +691,7 @@ def room_flooded_cistern(wing, step):
     chest(t, 3, 1, D - 3, "supply", "east")
     t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
     t.jigsaw(9, 4, 0, "north_up")
-    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/side", priority=5)
     t.jigsaw(0, 4, 2, "west_up", pool=f"{NS}:{wing}/side"); t.fill(0, 4, 1, 0, 6, 3, "air")
     return t
 
@@ -737,7 +738,7 @@ def room_flooded_sunken(wing, step):
     spawner(t, 2, 4, 2, wing, "bogged")
     chest(t, 16, 1, 16, "corridor")
     t.jigsaw(9, 4, 0, "north_up")
-    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/corridor_{step + 1}", priority=5)
+    t.jigsaw(9, 1, D - 1, "south_up", pool=f"{NS}:{wing}/side", priority=5)
     t.fill(0, 4, 1, 0, 6, 3, "air"); t.jigsaw(0, 4, 2, "west_up", pool=f"{NS}:{wing}/side")
     return t
 
@@ -892,6 +893,72 @@ def corridor(wing, step, variant):
     return t
 
 
+# ============================================================================ hallways (the spine of every wing)
+
+HALL_STEPS = 6                      # hallway slices per wing, then the wing core
+ROOM_STEPS = {2: 1, 4: 2, 6: 3}     # hallway step -> the wing room that opens off its west side
+
+
+def hall(wing, step, variant):
+    """9 x 8 x 9 hallway slice, the way vanilla trial chambers are built: a long tuff hallway with doors off its sides.
+    Variants: plain, spawner, ambush, vented (wind), flooded (water gutters), rise / sink (a 9 x 12 x 9 staircase slice
+    that climbs or drops 4 blocks; wind climbs, the flooded wing sinks). The west door of steps 2, 4 and 6 opens into the
+    wing's rooms; every other side door leads to a supply room, an ambush, a secret, or is sealed."""
+    p = PAL[wing]
+    stairs_ = variant in ("rise", "sink")
+    H = 12 if stairs_ else 8
+    t = T(9, H, 9)
+    t.theme = wing
+    t.box(0, 0, 0, 8, H - 1, 8, p["wall"], floor=p["floor"], ceil=p["wall"])
+    entry_y, exit_y = (1, 5) if variant == "rise" else (5, 1) if variant == "sink" else (1, 1)
+    t.fill(3, entry_y, 0, 5, entry_y + 2, 0, "air")
+    t.fill(3, exit_y, 8, 5, exit_y + 2, 8, "air")
+    if variant == "rise":
+        for i in range(4):
+            z = 2 + i
+            if i: t.fill(1, 1, z, 7, i, z, p["floor"])
+            t.fill(1, i + 1, z, 7, i + 1, z, "tuff_brick_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]")
+        t.fill(1, 1, 6, 7, 4, 7, p["floor"])
+    elif variant == "sink":
+        t.fill(1, 1, 1, 7, 4, 2, p["floor"])
+        for i in range(4):
+            z = 3 + i
+            if i < 3: t.fill(1, 1, z, 7, 3 - i, z, p["floor"])
+            t.fill(1, 4 - i, z, 7, 4 - i, z, "tuff_brick_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]")
+    else:
+        # side doors (west and east), and low ledges along the walls between them
+        t.fill(0, 1, 3, 0, 3, 5, "air")
+        t.fill(8, 1, 3, 8, 3, 5, "air")
+        for x in (1, 7):
+            for z in (1, 7):
+                t.set(x, 1, z, "polished_tuff_slab[type=bottom,waterlogged=false]")
+        deco = random.Random(zlib.crc32(f"{wing}{step}{variant}".encode()))
+        for (x, z) in ((1, 2), (7, 2), (1, 6), (7, 6)):
+            r = deco.random()
+            if r < 0.35: t.set(x, 1, z, "decorated_pot[facing=north,cracked=false,waterlogged=false]")
+            elif r < 0.5: t.set(x, 1, z, "barrel[facing=up,open=false]")
+        if variant == "spawner":
+            mob = {"wind": "stray", "forge": "husk", "flooded": "drowned", "maze": "spider"}[wing]
+            spawner(t, 1, 2, 1, wing, mob)
+            chest(t, 7, 1, 7, "corridor", "west")
+        elif variant == "ambush":
+            ambush(t, 4, 0, 4, wing, count=2)
+        elif variant == "vented" and wing == "wind":
+            vent(t, 4, 0, 6, "up", rng_=3, power=0.5, on=20, off=40)
+        elif variant == "flooded" and wing == "flooded":
+            for x in (1, 2, 6, 7):
+                t.fill(x, 0, 1, x, 0, 7, "water[level=0]")
+        west = f"{NS}:{wing}/room_{ROOM_STEPS[step]}" if step in ROOM_STEPS else f"{NS}:{wing}/side"
+        t.jigsaw(0, 1, 4, "west_up", pool=west, priority=6 if step in ROOM_STEPS else 0)
+        t.jigsaw(8, 1, 4, "east_up", pool=f"{NS}:{wing}/side")
+    t.set(4, H - 1, 4, p["light"])
+    t.set(4, H - 1, 2, emitter(THEME[wing]))
+    t.jigsaw(4, entry_y, 0, "north_up")
+    nxt = f"{NS}:{wing}/hall_{step + 1}" if step < HALL_STEPS else f"{NS}:{wing}/core"
+    t.jigsaw(4, exit_y, 8, "south_up", pool=nxt, priority=5)
+    return t
+
+
 # ============================================================================ side branches (terminal pieces)
 
 def side_piece(wing, kind):
@@ -1000,10 +1067,10 @@ def atrium():
     chest(t, c - 3, 10, 3, "entrance"); chest(t, c + 3, 10, S - 4, "entrance", "north")
     t.set(c, H - 1, c, emitter("atrium"))
     # wing exits (N wind, E forge, S flooded, W maze); balcony-level ones are decorative windows
-    t.jigsaw(c, 1, 0, "north_up", pool=f"{NS}:wind/corridor_1", priority=8)
-    t.jigsaw(S - 1, 1, c, "east_up", pool=f"{NS}:forge/corridor_1", priority=8)
-    t.jigsaw(c, 1, S - 1, "south_up", pool=f"{NS}:flooded/corridor_1", priority=8)
-    t.jigsaw(0, 1, c, "west_up", pool=f"{NS}:maze/corridor_1", priority=8)
+    t.jigsaw(c, 1, 0, "north_up", pool=f"{NS}:wind/hall_1", priority=8)
+    t.jigsaw(S - 1, 1, c, "east_up", pool=f"{NS}:forge/hall_1", priority=8)
+    t.jigsaw(c, 1, S - 1, "south_up", pool=f"{NS}:flooded/hall_1", priority=8)
+    t.jigsaw(0, 1, c, "west_up", pool=f"{NS}:maze/hall_1", priority=8)
     return t
 
 
@@ -1193,14 +1260,18 @@ def main():
     pool("shaft", [(shaft().save("shaft"), 1)], fallback=EMPTY); count += 1
     pool("arena", [(arena().save("arena"), 1)], fallback=EMPTY); count += 1
 
-    corridor_variants = {"wind": ["plain", "ambush", "spawner", "vented"], "forge": ["plain", "ambush", "spawner"],
-                         "flooded": ["plain", "spawner", "flooded"], "maze": ["plain", "ambush", "ambush", "spawner"]}
+    hall_variants = {"wind": ["plain", "plain", "ambush", "spawner", "vented"], "forge": ["plain", "plain", "ambush", "spawner"],
+                     "flooded": ["plain", "flooded", "spawner", "flooded"], "maze": ["plain", "ambush", "ambush", "spawner"]}
     for wing in WINGS:
-        for step in range(1, 5):
+        for step in range(1, HALL_STEPS + 1):
             locs = []
-            for i, v in enumerate(corridor_variants[wing]):
-                locs.append((corridor(wing, step, v).save(f"{wing}/corridor_{v}_{i}_s{step}"), 1)); count += 1
-            pool(f"{wing}/corridor_{step}", locs)
+            if step in (3, 5) and wing in ("wind", "flooded"):
+                v = "rise" if wing == "wind" else "sink"
+                locs.append((hall(wing, step, v).save(f"{wing}/hall_{v}_s{step}"), 1)); count += 1
+            else:
+                for i, v in enumerate(hall_variants[wing]):
+                    locs.append((hall(wing, step, v).save(f"{wing}/hall_{v}_{i}_s{step}"), 1)); count += 1
+            pool(f"{wing}/hall_{step}", locs)
         for step in range(1, 4):
             locs = []
             for name, fn in ROOMS[wing]:
@@ -1210,6 +1281,7 @@ def main():
         locs = []
         for kind, weight in SIDES:
             locs.append((side_piece(wing, kind).save(f"{wing}/side_{kind}"), weight)); count += 1
+        locs.append((f"{NS}:plug", 10))   # plenty of doors lead nowhere, like vanilla's
         pool(f"{wing}/side", locs)
 
     spawner_configs(DATA, with_keys=False)
@@ -1228,9 +1300,9 @@ def main():
         d = os.path.join(rp, name)
         pack_meta(d, f"Trials Reforged: {name.replace('_', ' ')} chambers")
         base = os.path.join(d, "data")
-        # shorter wings: the corridor after room N leads straight to the wing core
+        # shorter wings: the hallway ends at the wing core after room N
         for wing in WINGS:
-            pool(f"{wing}/corridor_{rooms + 1}", [(f"{NS}:{wing}/corridor_plain_0_s4", 1)], base=base)
+            pool(f"{wing}/hall_{rooms * 2 + 1}", [(f"{NS}:{wing}/core", 1)], base=base)
         structure_json(base, size_depth=20, distance=96 if rooms == 2 else 72)
     d = os.path.join(rp, "spawner_keys")
     pack_meta(d, "Trials Reforged: spawners eject keys like vanilla")
