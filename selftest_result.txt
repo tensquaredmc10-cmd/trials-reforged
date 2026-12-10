@@ -1,0 +1,143 @@
+located chamber at 528, 1024
+pieces: 91
+  Single[Left[trialsreforged:atrium]] BoundingBox{minX=494, minY=-31, minZ=1024, maxX=528, maxY=-10, maxZ=1058}
+  Single[Left[trialsreforged:shaft]] BoundingBox{minX=509, minY=-39, minZ=1039, maxX=513, maxY=-32, maxZ=1043}
+  Single[Left[trialsreforged:flooded/hall_flooded_1_s1]] BoundingBox{minX=485, minY=-31, minZ=1037, maxX=493, maxY=-24, maxZ=1045}
+  Single[Left[trialsreforged:maze/hall_plain_0_s1]] BoundingBox{minX=507, minY=-31, minZ=1015, maxX=515, maxY=-24, maxZ=1023}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s1]] BoundingBox{minX=507, minY=-31, minZ=1059, maxX=515, maxY=-24, maxZ=1067}
+  Single[Left[trialsreforged:wind/hall_spawner_3_s1]] BoundingBox{minX=529, minY=-31, minZ=1037, maxX=537, maxY=-24, maxZ=1045}
+  Single[Left[trialsreforged:arena]] BoundingBox{minX=473, minY=-62, minZ=1021, maxX=513, maxY=-40, maxZ=1061}
+  Single[Left[trialsreforged:flooded/hall_sink_s2]] BoundingBox{minX=476, minY=-35, minZ=1037, maxX=484, maxY=-24, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=488, minY=-30, minZ=1046, maxX=490, maxY=-28, maxZ=1046}
+  Single[Left[trialsreforged:flooded/side_secret_cracked]] BoundingBox{minX=485, minY=-31, minZ=1021, maxX=493, maxY=-24, maxZ=1036}
+  Single[Left[trialsreforged:maze/hall_plain_0_s2]] BoundingBox{minX=507, minY=-31, minZ=1006, maxX=515, maxY=-24, maxZ=1014}
+  Single[Left[trialsreforged:maze/side_ambush]] BoundingBox{minX=516, minY=-31, minZ=1015, maxX=531, maxY=-24, maxZ=1023}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=1018, maxX=506, maxY=-28, maxZ=1020}
+  Single[Left[trialsreforged:forge/hall_ambush_2_s2]] BoundingBox{minX=507, minY=-31, minZ=1068, maxX=515, maxY=-24, maxZ=1076}
+  Single[Left[trialsreforged:forge/side_supply]] BoundingBox{minX=516, minY=-31, minZ=1059, maxX=531, maxY=-24, maxZ=1067}
+  Single[Left[trialsreforged:forge/side_supply]] BoundingBox{minX=491, minY=-31, minZ=1059, maxX=506, maxY=-24, maxZ=1067}
+  Single[Left[trialsreforged:wind/hall_rise_s2]] BoundingBox{minX=538, minY=-31, minZ=1037, maxX=546, maxY=-20, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=532, minY=-30, minZ=1046, maxX=534, maxY=-28, maxZ=1046}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=532, minY=-30, minZ=1036, maxX=534, maxY=-28, maxZ=1036}
+  Single[Left[trialsreforged:flooded/hall_plain_0_s3]] BoundingBox{minX=467, minY=-35, minZ=1037, maxX=475, maxY=-28, maxZ=1045}
+  Single[Left[trialsreforged:maze/hall_plain_0_s3]] BoundingBox{minX=507, minY=-31, minZ=997, maxX=515, maxY=-24, maxZ=1005}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=1009, maxX=506, maxY=-28, maxZ=1011}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s3]] BoundingBox{minX=507, minY=-31, minZ=1077, maxX=515, maxY=-24, maxZ=1085}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=516, minY=-30, minZ=1071, maxX=516, maxY=-28, maxZ=1073}
+  Single[Left[trialsreforged:wind/hall_spawner_3_s3]] BoundingBox{minX=547, minY=-27, minZ=1037, maxX=555, maxY=-20, maxZ=1045}
+  Single[Left[trialsreforged:flooded/room_sunken_s1]] BoundingBox{minX=462, minY=-38, minZ=1018, maxX=480, maxY=-25, maxZ=1036}
+  Single[Left[trialsreforged:flooded/hall_plain_0_s4]] BoundingBox{minX=458, minY=-35, minZ=1037, maxX=466, maxY=-28, maxZ=1045}
+  Single[Left[trialsreforged:flooded/side_supply]] BoundingBox{minX=467, minY=-38, minZ=1002, maxX=475, maxY=-31, maxZ=1017}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=481, minY=-34, minZ=1033, maxX=481, maxY=-32, maxZ=1035}
+  Single[Left[trialsreforged:maze/room_maze_s1]] BoundingBox{minX=516, minY=-34, minZ=992, maxX=534, maxY=-24, maxZ=1010}
+  Single[Left[trialsreforged:maze/hall_plain_0_s4]] BoundingBox{minX=507, minY=-31, minZ=988, maxX=515, maxY=-24, maxZ=996}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=535, minY=-30, minZ=1000, maxX=535, maxY=-28, maxZ=1002}
+  Single[Left[trialsreforged:forge/room_pistons_s1]] BoundingBox{minX=488, minY=-31, minZ=1072, maxX=506, maxY=-19, maxZ=1090}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s4]] BoundingBox{minX=507, minY=-31, minZ=1086, maxX=515, maxY=-24, maxZ=1094}
+  Single[Left[trialsreforged:forge/side_secret_bulb]] BoundingBox{minX=472, minY=-31, minZ=1077, maxX=487, maxY=-24, maxZ=1085}
+  Single[Left[trialsreforged:forge/side_secret_wind]] BoundingBox{minX=493, minY=-31, minZ=1091, maxX=501, maxY=-24, maxZ=1106}
+  Single[Left[trialsreforged:wind/room_tunnel_s1]] BoundingBox{minX=542, minY=-27, minZ=1046, maxX=560, maxY=-13, maxZ=1064}
+  Single[Left[trialsreforged:wind/hall_vented_4_s4]] BoundingBox{minX=556, minY=-27, minZ=1037, maxX=564, maxY=-20, maxZ=1045}
+  Single[Left[trialsreforged:wind/side_secret_cracked]] BoundingBox{minX=547, minY=-21, minZ=1065, maxX=555, maxY=-14, maxZ=1080}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=561, minY=-26, minZ=1054, maxX=561, maxY=-24, maxZ=1056}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=541, minY=-26, minZ=1054, maxX=541, maxY=-24, maxZ=1056}
+  Single[Left[trialsreforged:flooded/room_sunken_s2]] BoundingBox{minX=453, minY=-38, minZ=1046, maxX=471, maxY=-25, maxZ=1064}
+  Single[Left[trialsreforged:flooded/hall_sink_s5]] BoundingBox{minX=449, minY=-39, minZ=1037, maxX=457, maxY=-28, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=461, minY=-37, minZ=1065, maxX=463, maxY=-35, maxZ=1065}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=452, minY=-34, minZ=1047, maxX=452, maxY=-32, maxZ=1049}
+  Single[Left[trialsreforged:maze/room_lights_s2]] BoundingBox{minX=488, minY=-31, minZ=983, maxX=506, maxY=-19, maxZ=1001}
+  Single[Left[trialsreforged:maze/hall_ambush_1_s5]] BoundingBox{minX=507, minY=-31, minZ=979, maxX=515, maxY=-24, maxZ=987}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=487, minY=-30, minZ=991, maxX=487, maxY=-28, maxZ=993}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=496, minY=-30, minZ=1002, maxX=498, maxY=-28, maxZ=1002}
+  Single[Left[trialsreforged:maze/side_secret_wind]] BoundingBox{minX=493, minY=-31, minZ=967, maxX=501, maxY=-24, maxZ=982}
+  Single[Left[trialsreforged:forge/room_rust_s2]] BoundingBox{minX=516, minY=-34, minZ=1081, maxX=534, maxY=-21, maxZ=1099}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s5]] BoundingBox{minX=507, minY=-31, minZ=1095, maxX=515, maxY=-24, maxZ=1103}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=535, minY=-30, minZ=1089, maxX=535, maxY=-28, maxZ=1091}
+  Single[Left[trialsreforged:wind/room_targets_s2]] BoundingBox{minX=551, minY=-27, minZ=1018, maxX=569, maxY=-15, maxZ=1036}
+  Single[Left[trialsreforged:wind/hall_rise_s5]] BoundingBox{minX=565, minY=-27, minZ=1037, maxX=573, maxY=-16, maxZ=1045}
+  Single[Left[trialsreforged:wind/side_ambush]] BoundingBox{minX=556, minY=-27, minZ=1002, maxX=564, maxY=-20, maxZ=1017}
+  Single[Left[trialsreforged:wind/side_supply]] BoundingBox{minX=535, minY=-27, minZ=1023, maxX=550, maxY=-20, maxZ=1031}
+  Single[Left[trialsreforged:wind/side_secret_cracked]] BoundingBox{minX=570, minY=-27, minZ=1023, maxX=585, maxY=-20, maxZ=1031}
+  Single[Left[trialsreforged:flooded/hall_plain_0_s6]] BoundingBox{minX=440, minY=-39, minZ=1037, maxX=448, maxY=-32, maxZ=1045}
+  Single[Left[trialsreforged:maze/hall_spawner_3_s6]] BoundingBox{minX=507, minY=-31, minZ=970, maxX=515, maxY=-24, maxZ=978}
+  Single[Left[trialsreforged:forge/hall_ambush_2_s6]] BoundingBox{minX=507, minY=-31, minZ=1104, maxX=515, maxY=-24, maxZ=1112}
+  Single[Left[trialsreforged:wind/hall_spawner_3_s6]] BoundingBox{minX=574, minY=-23, minZ=1037, maxX=582, maxY=-16, maxZ=1045}
+  Single[Left[trialsreforged:flooded/room_sluice_s3]] BoundingBox{minX=435, minY=-39, minZ=1018, maxX=453, maxY=-27, maxZ=1036}
+  Single[Left[trialsreforged:flooded/hall_spawner_2_s7]] BoundingBox{minX=431, minY=-39, minZ=1037, maxX=439, maxY=-32, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=443, minY=-38, minZ=1046, maxX=445, maxY=-36, maxZ=1046}
+  Single[Left[trialsreforged:flooded/side_supply]] BoundingBox{minX=440, minY=-39, minZ=1002, maxX=448, maxY=-32, maxZ=1017}
+  Single[Left[trialsreforged:flooded/side_secret_cracked]] BoundingBox{minX=419, minY=-39, minZ=1023, maxX=434, maxY=-32, maxZ=1031}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=454, minY=-38, minZ=1026, maxX=454, maxY=-36, maxZ=1028}
+  Single[Left[trialsreforged:maze/room_ambush_s3]] BoundingBox{minX=516, minY=-31, minZ=965, maxX=534, maxY=-20, maxZ=983}
+  Single[Left[trialsreforged:maze/hall_plain_0_s7]] BoundingBox{minX=507, minY=-31, minZ=961, maxX=515, maxY=-24, maxZ=969}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=973, maxX=506, maxY=-28, maxZ=975}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=535, minY=-30, minZ=973, maxX=535, maxY=-28, maxZ=975}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=524, minY=-30, minZ=984, maxX=526, maxY=-28, maxZ=984}
+  Single[Left[trialsreforged:maze/side_secret_cracked]] BoundingBox{minX=521, minY=-31, minZ=949, maxX=529, maxY=-24, maxZ=964}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=1107, maxX=506, maxY=-28, maxZ=1109}
+  Single[Left[trialsreforged:forge/hall_plain_1_s7]] BoundingBox{minX=507, minY=-31, minZ=1113, maxX=515, maxY=-24, maxZ=1121}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=516, minY=-30, minZ=1107, maxX=516, maxY=-28, maxZ=1109}
+  Single[Left[trialsreforged:wind/room_spire_s3]] BoundingBox{minX=569, minY=-23, minZ=1046, maxX=587, maxY=-5, maxZ=1064}
+  Single[Left[trialsreforged:wind/hall_vented_4_s7]] BoundingBox{minX=583, minY=-23, minZ=1037, maxX=591, maxY=-16, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=577, minY=-22, minZ=1036, maxX=579, maxY=-20, maxZ=1036}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=577, minY=-14, minZ=1065, maxX=579, maxY=-12, maxZ=1065}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=568, minY=-22, minZ=1054, maxX=568, maxY=-20, maxZ=1056}
+  Single[Left[trialsreforged:wind/side_secret_cracked]] BoundingBox{minX=588, minY=-23, minZ=1051, maxX=603, maxY=-16, maxZ=1059}
+  Single[Left[trialsreforged:flooded/core]] BoundingBox{minX=412, minY=-39, minZ=1032, maxX=430, maxY=-26, maxZ=1050}
+  Single[Left[trialsreforged:flooded/side_ambush]] BoundingBox{minX=431, minY=-39, minZ=1046, maxX=439, maxY=-32, maxZ=1061}
+  Single[Left[trialsreforged:maze/core]] BoundingBox{minX=502, minY=-31, minZ=942, maxX=520, maxY=-18, maxZ=960}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=964, maxX=506, maxY=-28, maxZ=966}
+  Single[Left[trialsreforged:forge/core]] BoundingBox{minX=502, minY=-31, minZ=1122, maxX=520, maxY=-18, maxZ=1140}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=516, minY=-30, minZ=1116, maxX=516, maxY=-28, maxZ=1118}
+  Single[Left[trialsreforged:wind/core]] BoundingBox{minX=592, minY=-23, minZ=1032, maxX=610, maxY=-10, maxZ=1050}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=586, minY=-22, minZ=1036, maxX=588, maxY=-20, maxZ=1036}
+sample minecraft:vault: {components:{},config:{key_item:{count:1,id:"minecraft:trial_key"}},server_data:{},shared_data:{}}
+sample minecraft:trial_spawner: {components:{},normal_config:"trialsreforged:flooded/drowned",ominous_config:"trialsreforged:flooded/drowned_ominous"}
+structure blocks by type:
+  minecraft:copper_door = 6
+  minecraft:cut_copper = 187
+  minecraft:exposed_copper_bulb = 2
+  minecraft:trial_spawner = 30
+  minecraft:vault = 28
+  minecraft:waxed_chiseled_copper = 433
+  minecraft:waxed_copper_block = 457
+  minecraft:waxed_copper_bulb = 83
+  minecraft:waxed_copper_grate = 613
+  minecraft:waxed_cut_copper = 1838
+  minecraft:waxed_exposed_chiseled_copper = 221
+  minecraft:waxed_exposed_copper = 2
+  minecraft:waxed_exposed_copper_bulb = 60
+  minecraft:waxed_exposed_copper_grate = 220
+  minecraft:waxed_exposed_cut_copper = 1280
+  minecraft:waxed_oxidized_chiseled_copper = 443
+  minecraft:waxed_oxidized_copper = 1977
+  minecraft:waxed_oxidized_copper_bulb = 98
+  minecraft:waxed_oxidized_copper_grate = 428
+  minecraft:waxed_oxidized_cut_copper = 1628
+  minecraft:waxed_weathered_chiseled_copper = 210
+  minecraft:waxed_weathered_copper = 269
+  minecraft:waxed_weathered_copper_bulb = 48
+  minecraft:waxed_weathered_copper_grate = 429
+  minecraft:waxed_weathered_cut_copper = 1381
+  trialsreforged:ambient_emitter = 62
+  trialsreforged:ambush_trigger = 13
+  trialsreforged:brittle_tuff = 100
+  trialsreforged:cracked_tuff_bricks = 74
+  trialsreforged:puzzle_controller = 15
+  trialsreforged:sovereign_altar = 1
+  trialsreforged:sovereign_seal = 9
+  trialsreforged:trial_gate = 183
+  trialsreforged:warded_tuff_bricks = 3479
+  trialsreforged:wind_vent = 13
+  trialsreforged:wing_core = 4
+extent x -116..82  z -82..116  y -62..-5
+width 199 x 199 x 58
+wing_cores=4 altar=BlockPos{x=493, y=-58, z=1041} leftover_jigsaws=0
+boss spawned
+steam vent ruin built: true
+steam vent blocks found: 0
+vent spot 504,1026 surface=63 floor=56 atriumTop=-10 blockAtSurface=Block{minecraft:water}[level=0]
+boss state=0 phase=1 hp=600.0/600.0
+compass from 0,0 -> BlockPos{x=536, y=-30, z=1032}
+ticked 260 server ticks with the boss loaded
+RESULT=OK

@@ -1,0 +1,257 @@
+
+> Configure project :
+Fabric Loom: 1.19.7
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :generateDLIConfig
+> Task :configureLaunch
+
+> Task :runSelftest
+[16:18:46] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[16:18:46] [main/INFO] (FabricLoader) Loading 44 mods:
+	- fabric-api 0.141.7+1.21.11
+	- fabric-api-base 1.0.5+4ebb5c083e
+	- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	- fabric-block-api-v1 1.1.10+4ebb5c083e
+	- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	- fabric-command-api-v2 2.4.7+6b42a6003e
+	- fabric-content-registries-v0 10.2.15+4fc5413f3e
+	- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	- fabric-data-attachment-api-v1 1.8.49+eed0806f3e
+	- fabric-data-generation-api-v1 23.5.1+88d7da613e
+	- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	- fabric-gametest-api-v1 3.1.28+4fc5413f3e
+	- fabric-item-api-v1 11.6.1+67f17bb43e
+	- fabric-item-group-api-v1 4.2.37+4fc5413f3e
+	- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	- fabric-loot-api-v2 3.0.74+3f89f5a53e
+	- fabric-loot-api-v3 2.0.21+78c8b4663e
+	- fabric-message-api-v1 6.1.12+4ebb5c083e
+	- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	- fabric-object-builder-api-v1 21.1.41+4fc5413f3e
+	- fabric-particles-v1 4.2.12+4fc5413f3e
+	- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	- fabric-registry-sync-v0 6.2.6+1718722b3e
+	- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	- fabric-resource-loader-v0 3.3.5+4fc5413f3e
+	- fabric-resource-loader-v1 1.0.11+41ac47f03e
+	- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	- fabric-tag-api-v1 1.3.1+88d7da613e
+	- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabricloader 0.20.1
+	- geckolib 5.4.6
+	- java 25
+	- minecraft 1.21.11
+	- mixinextras 0.5.5
+	- trialsreforged 1.1.0
+[16:18:47] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[16:18:47] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[16:18:47] [main/WARN] (FabricLoader/Mixin) Reference map 'geckolib.refmap.json' for geckolib.mixins.json could not be read. If this is a development environment you can ignore this message
+[16:18:47] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[16:18:53] [main/WARN] (Trials Reforged) Trials Reforged SELF TEST mode
+[16:18:53] [main/INFO] (Trials Reforged) Trials Reforged loaded (structure size: huge, rarity: rare)
+[16:18:54] [main/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[16:18:55] [main/INFO] (Minecraft) No existing world data, creating new world
+[16:18:55] [main/INFO] (Minecraft) Loaded 1471 recipes
+[16:18:55] [main/INFO] (Minecraft) Loaded 1595 advancements
+[16:18:55] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 1.066 ms
+[16:18:55] [Server thread/INFO] (Minecraft) Starting minecraft server version 1.21.11
+[16:18:55] [Server thread/INFO] (Minecraft) Loading properties
+[16:18:55] [Server thread/INFO] (Minecraft) Default game type: SURVIVAL
+[16:18:55] [Server thread/INFO] (Minecraft) Generating keypair
+[16:18:56] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25565
+[16:18:56] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:18:56] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[16:18:56] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:18:56] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[16:18:56] [Server thread/INFO] (Minecraft) Preparing level "world"
+[16:18:56] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[16:19:00] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[16:19:00] [Server thread/INFO] (Minecraft) Preparing spawn area: 100%
+[16:19:00] [Server thread/INFO] (Minecraft) Time elapsed: 4239 ms
+[16:19:00] [Server thread/INFO] (Minecraft) Done (4.491s)! For help, type "help"
+[16:19:17] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 17052ms or 341 ticks behind
+[16:19:18] [Server thread/INFO] (Trials Reforged) Steam vent site blocked by jungle_planks at MutableBlockPos{x=498, y=60, z=1029}
+[16:19:18] [Server thread/INFO] (Trials Reforged) No steam vent above the chamber at 504 1026: something is already built there
+[16:19:30] [Server thread/INFO] (Trials Reforged) SELFTEST DONE:
+located chamber at 528, 1024
+pieces: 91
+  Single[Left[trialsreforged:atrium]] BoundingBox{minX=494, minY=-31, minZ=1024, maxX=528, maxY=-10, maxZ=1058}
+  Single[Left[trialsreforged:shaft]] BoundingBox{minX=509, minY=-39, minZ=1039, maxX=513, maxY=-32, maxZ=1043}
+  Single[Left[trialsreforged:flooded/hall_flooded_1_s1]] BoundingBox{minX=485, minY=-31, minZ=1037, maxX=493, maxY=-24, maxZ=1045}
+  Single[Left[trialsreforged:maze/hall_plain_0_s1]] BoundingBox{minX=507, minY=-31, minZ=1015, maxX=515, maxY=-24, maxZ=1023}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s1]] BoundingBox{minX=507, minY=-31, minZ=1059, maxX=515, maxY=-24, maxZ=1067}
+  Single[Left[trialsreforged:wind/hall_spawner_3_s1]] BoundingBox{minX=529, minY=-31, minZ=1037, maxX=537, maxY=-24, maxZ=1045}
+  Single[Left[trialsreforged:arena]] BoundingBox{minX=473, minY=-62, minZ=1021, maxX=513, maxY=-40, maxZ=1061}
+  Single[Left[trialsreforged:flooded/hall_sink_s2]] BoundingBox{minX=476, minY=-35, minZ=1037, maxX=484, maxY=-24, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=488, minY=-30, minZ=1046, maxX=490, maxY=-28, maxZ=1046}
+  Single[Left[trialsreforged:flooded/side_secret_cracked]] BoundingBox{minX=485, minY=-31, minZ=1021, maxX=493, maxY=-24, maxZ=1036}
+  Single[Left[trialsreforged:maze/hall_plain_0_s2]] BoundingBox{minX=507, minY=-31, minZ=1006, maxX=515, maxY=-24, maxZ=1014}
+  Single[Left[trialsreforged:maze/side_ambush]] BoundingBox{minX=516, minY=-31, minZ=1015, maxX=531, maxY=-24, maxZ=1023}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=1018, maxX=506, maxY=-28, maxZ=1020}
+  Single[Left[trialsreforged:forge/hall_ambush_2_s2]] BoundingBox{minX=507, minY=-31, minZ=1068, maxX=515, maxY=-24, maxZ=1076}
+  Single[Left[trialsreforged:forge/side_supply]] BoundingBox{minX=516, minY=-31, minZ=1059, maxX=531, maxY=-24, maxZ=1067}
+  Single[Left[trialsreforged:forge/side_supply]] BoundingBox{minX=491, minY=-31, minZ=1059, maxX=506, maxY=-24, maxZ=1067}
+  Single[Left[trialsreforged:wind/hall_rise_s2]] BoundingBox{minX=538, minY=-31, minZ=1037, maxX=546, maxY=-20, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=532, minY=-30, minZ=1046, maxX=534, maxY=-28, maxZ=1046}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=532, minY=-30, minZ=1036, maxX=534, maxY=-28, maxZ=1036}
+  Single[Left[trialsreforged:flooded/hall_plain_0_s3]] BoundingBox{minX=467, minY=-35, minZ=1037, maxX=475, maxY=-28, maxZ=1045}
+  Single[Left[trialsreforged:maze/hall_plain_0_s3]] BoundingBox{minX=507, minY=-31, minZ=997, maxX=515, maxY=-24, maxZ=1005}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=1009, maxX=506, maxY=-28, maxZ=1011}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s3]] BoundingBox{minX=507, minY=-31, minZ=1077, maxX=515, maxY=-24, maxZ=1085}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=516, minY=-30, minZ=1071, maxX=516, maxY=-28, maxZ=1073}
+  Single[Left[trialsreforged:wind/hall_spawner_3_s3]] BoundingBox{minX=547, minY=-27, minZ=1037, maxX=555, maxY=-20, maxZ=1045}
+  Single[Left[trialsreforged:flooded/room_sunken_s1]] BoundingBox{minX=462, minY=-38, minZ=1018, maxX=480, maxY=-25, maxZ=1036}
+  Single[Left[trialsreforged:flooded/hall_plain_0_s4]] BoundingBox{minX=458, minY=-35, minZ=1037, maxX=466, maxY=-28, maxZ=1045}
+  Single[Left[trialsreforged:flooded/side_supply]] BoundingBox{minX=467, minY=-38, minZ=1002, maxX=475, maxY=-31, maxZ=1017}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=481, minY=-34, minZ=1033, maxX=481, maxY=-32, maxZ=1035}
+  Single[Left[trialsreforged:maze/room_maze_s1]] BoundingBox{minX=516, minY=-34, minZ=992, maxX=534, maxY=-24, maxZ=1010}
+  Single[Left[trialsreforged:maze/hall_plain_0_s4]] BoundingBox{minX=507, minY=-31, minZ=988, maxX=515, maxY=-24, maxZ=996}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=535, minY=-30, minZ=1000, maxX=535, maxY=-28, maxZ=1002}
+  Single[Left[trialsreforged:forge/room_pistons_s1]] BoundingBox{minX=488, minY=-31, minZ=1072, maxX=506, maxY=-19, maxZ=1090}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s4]] BoundingBox{minX=507, minY=-31, minZ=1086, maxX=515, maxY=-24, maxZ=1094}
+  Single[Left[trialsreforged:forge/side_secret_bulb]] BoundingBox{minX=472, minY=-31, minZ=1077, maxX=487, maxY=-24, maxZ=1085}
+  Single[Left[trialsreforged:forge/side_secret_wind]] BoundingBox{minX=493, minY=-31, minZ=1091, maxX=501, maxY=-24, maxZ=1106}
+  Single[Left[trialsreforged:wind/room_tunnel_s1]] BoundingBox{minX=542, minY=-27, minZ=1046, maxX=560, maxY=-13, maxZ=1064}
+  Single[Left[trialsreforged:wind/hall_vented_4_s4]] BoundingBox{minX=556, minY=-27, minZ=1037, maxX=564, maxY=-20, maxZ=1045}
+  Single[Left[trialsreforged:wind/side_secret_cracked]] BoundingBox{minX=547, minY=-21, minZ=1065, maxX=555, maxY=-14, maxZ=1080}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=561, minY=-26, minZ=1054, maxX=561, maxY=-24, maxZ=1056}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=541, minY=-26, minZ=1054, maxX=541, maxY=-24, maxZ=1056}
+  Single[Left[trialsreforged:flooded/room_sunken_s2]] BoundingBox{minX=453, minY=-38, minZ=1046, maxX=471, maxY=-25, maxZ=1064}
+  Single[Left[trialsreforged:flooded/hall_sink_s5]] BoundingBox{minX=449, minY=-39, minZ=1037, maxX=457, maxY=-28, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=461, minY=-37, minZ=1065, maxX=463, maxY=-35, maxZ=1065}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=452, minY=-34, minZ=1047, maxX=452, maxY=-32, maxZ=1049}
+  Single[Left[trialsreforged:maze/room_lights_s2]] BoundingBox{minX=488, minY=-31, minZ=983, maxX=506, maxY=-19, maxZ=1001}
+  Single[Left[trialsreforged:maze/hall_ambush_1_s5]] BoundingBox{minX=507, minY=-31, minZ=979, maxX=515, maxY=-24, maxZ=987}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=487, minY=-30, minZ=991, maxX=487, maxY=-28, maxZ=993}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=496, minY=-30, minZ=1002, maxX=498, maxY=-28, maxZ=1002}
+  Single[Left[trialsreforged:maze/side_secret_wind]] BoundingBox{minX=493, minY=-31, minZ=967, maxX=501, maxY=-24, maxZ=982}
+  Single[Left[trialsreforged:forge/room_rust_s2]] BoundingBox{minX=516, minY=-34, minZ=1081, maxX=534, maxY=-21, maxZ=1099}
+  Single[Left[trialsreforged:forge/hall_spawner_3_s5]] BoundingBox{minX=507, minY=-31, minZ=1095, maxX=515, maxY=-24, maxZ=1103}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=535, minY=-30, minZ=1089, maxX=535, maxY=-28, maxZ=1091}
+  Single[Left[trialsreforged:wind/room_targets_s2]] BoundingBox{minX=551, minY=-27, minZ=1018, maxX=569, maxY=-15, maxZ=1036}
+  Single[Left[trialsreforged:wind/hall_rise_s5]] BoundingBox{minX=565, minY=-27, minZ=1037, maxX=573, maxY=-16, maxZ=1045}
+  Single[Left[trialsreforged:wind/side_ambush]] BoundingBox{minX=556, minY=-27, minZ=1002, maxX=564, maxY=-20, maxZ=1017}
+  Single[Left[trialsreforged:wind/side_supply]] BoundingBox{minX=535, minY=-27, minZ=1023, maxX=550, maxY=-20, maxZ=1031}
+  Single[Left[trialsreforged:wind/side_secret_cracked]] BoundingBox{minX=570, minY=-27, minZ=1023, maxX=585, maxY=-20, maxZ=1031}
+  Single[Left[trialsreforged:flooded/hall_plain_0_s6]] BoundingBox{minX=440, minY=-39, minZ=1037, maxX=448, maxY=-32, maxZ=1045}
+  Single[Left[trialsreforged:maze/hall_spawner_3_s6]] BoundingBox{minX=507, minY=-31, minZ=970, maxX=515, maxY=-24, maxZ=978}
+  Single[Left[trialsreforged:forge/hall_ambush_2_s6]] BoundingBox{minX=507, minY=-31, minZ=1104, maxX=515, maxY=-24, maxZ=1112}
+  Single[Left[trialsreforged:wind/hall_spawner_3_s6]] BoundingBox{minX=574, minY=-23, minZ=1037, maxX=582, maxY=-16, maxZ=1045}
+  Single[Left[trialsreforged:flooded/room_sluice_s3]] BoundingBox{minX=435, minY=-39, minZ=1018, maxX=453, maxY=-27, maxZ=1036}
+  Single[Left[trialsreforged:flooded/hall_spawner_2_s7]] BoundingBox{minX=431, minY=-39, minZ=1037, maxX=439, maxY=-32, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=443, minY=-38, minZ=1046, maxX=445, maxY=-36, maxZ=1046}
+  Single[Left[trialsreforged:flooded/side_supply]] BoundingBox{minX=440, minY=-39, minZ=1002, maxX=448, maxY=-32, maxZ=1017}
+  Single[Left[trialsreforged:flooded/side_secret_cracked]] BoundingBox{minX=419, minY=-39, minZ=1023, maxX=434, maxY=-32, maxZ=1031}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=454, minY=-38, minZ=1026, maxX=454, maxY=-36, maxZ=1028}
+  Single[Left[trialsreforged:maze/room_ambush_s3]] BoundingBox{minX=516, minY=-31, minZ=965, maxX=534, maxY=-20, maxZ=983}
+  Single[Left[trialsreforged:maze/hall_plain_0_s7]] BoundingBox{minX=507, minY=-31, minZ=961, maxX=515, maxY=-24, maxZ=969}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=973, maxX=506, maxY=-28, maxZ=975}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=535, minY=-30, minZ=973, maxX=535, maxY=-28, maxZ=975}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=524, minY=-30, minZ=984, maxX=526, maxY=-28, maxZ=984}
+  Single[Left[trialsreforged:maze/side_secret_cracked]] BoundingBox{minX=521, minY=-31, minZ=949, maxX=529, maxY=-24, maxZ=964}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=1107, maxX=506, maxY=-28, maxZ=1109}
+  Single[Left[trialsreforged:forge/hall_plain_1_s7]] BoundingBox{minX=507, minY=-31, minZ=1113, maxX=515, maxY=-24, maxZ=1121}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=516, minY=-30, minZ=1107, maxX=516, maxY=-28, maxZ=1109}
+  Single[Left[trialsreforged:wind/room_spire_s3]] BoundingBox{minX=569, minY=-23, minZ=1046, maxX=587, maxY=-5, maxZ=1064}
+  Single[Left[trialsreforged:wind/hall_vented_4_s7]] BoundingBox{minX=583, minY=-23, minZ=1037, maxX=591, maxY=-16, maxZ=1045}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=577, minY=-22, minZ=1036, maxX=579, maxY=-20, maxZ=1036}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=577, minY=-14, minZ=1065, maxX=579, maxY=-12, maxZ=1065}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=568, minY=-22, minZ=1054, maxX=568, maxY=-20, maxZ=1056}
+  Single[Left[trialsreforged:wind/side_secret_cracked]] BoundingBox{minX=588, minY=-23, minZ=1051, maxX=603, maxY=-16, maxZ=1059}
+  Single[Left[trialsreforged:flooded/core]] BoundingBox{minX=412, minY=-39, minZ=1032, maxX=430, maxY=-26, maxZ=1050}
+  Single[Left[trialsreforged:flooded/side_ambush]] BoundingBox{minX=431, minY=-39, minZ=1046, maxX=439, maxY=-32, maxZ=1061}
+  Single[Left[trialsreforged:maze/core]] BoundingBox{minX=502, minY=-31, minZ=942, maxX=520, maxY=-18, maxZ=960}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=506, minY=-30, minZ=964, maxX=506, maxY=-28, maxZ=966}
+  Single[Left[trialsreforged:forge/core]] BoundingBox{minX=502, minY=-31, minZ=1122, maxX=520, maxY=-18, maxZ=1140}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=516, minY=-30, minZ=1116, maxX=516, maxY=-28, maxZ=1118}
+  Single[Left[trialsreforged:wind/core]] BoundingBox{minX=592, minY=-23, minZ=1032, maxX=610, maxY=-10, maxZ=1050}
+  Single[Left[trialsreforged:plug]] BoundingBox{minX=586, minY=-22, minZ=1036, maxX=588, maxY=-20, maxZ=1036}
+sample minecraft:vault: {components:{},config:{key_item:{count:1,id:"minecraft:trial_key"}},server_data:{},shared_data:{}}
+sample minecraft:trial_spawner: {components:{},normal_config:"trialsreforged:flooded/drowned",ominous_config:"trialsreforged:flooded/drowned_ominous"}
+structure blocks by type:
+  minecraft:copper_door = 6
+  minecraft:cut_copper = 187
+  minecraft:exposed_copper_bulb = 2
+  minecraft:trial_spawner = 30
+  minecraft:vault = 28
+  minecraft:waxed_chiseled_copper = 433
+  minecraft:waxed_copper_block = 457
+  minecraft:waxed_copper_bulb = 83
+  minecraft:waxed_copper_grate = 613
+  minecraft:waxed_cut_copper = 1838
+  minecraft:waxed_exposed_chiseled_copper = 221
+  minecraft:waxed_exposed_copper = 2
+  minecraft:waxed_exposed_copper_bulb = 60
+  minecraft:waxed_exposed_copper_grate = 220
+  minecraft:waxed_exposed_cut_copper = 1280
+  minecraft:waxed_oxidized_chiseled_copper = 443
+  minecraft:waxed_oxidized_copper = 1977
+  minecraft:waxed_oxidized_copper_bulb = 98
+  minecraft:waxed_oxidized_copper_grate = 428
+  minecraft:waxed_oxidized_cut_copper = 1628
+  minecraft:waxed_weathered_chiseled_copper = 210
+  minecraft:waxed_weathered_copper = 269
+  minecraft:waxed_weathered_copper_bulb = 48
+  minecraft:waxed_weathered_copper_grate = 429
+  minecraft:waxed_weathered_cut_copper = 1381
+  trialsreforged:ambient_emitter = 62
+  trialsreforged:ambush_trigger = 13
+  trialsreforged:brittle_tuff = 100
+  trialsreforged:cracked_tuff_bricks = 74
+  trialsreforged:puzzle_controller = 15
+  trialsreforged:sovereign_altar = 1
+  trialsreforged:sovereign_seal = 9
+  trialsreforged:trial_gate = 183
+  trialsreforged:warded_tuff_bricks = 3479
+  trialsreforged:wind_vent = 13
+  trialsreforged:wing_core = 4
+extent x -116..82  z -82..116  y -62..-5
+width 199 x 199 x 58
+wing_cores=4 altar=BlockPos{x=493, y=-58, z=1041} leftover_jigsaws=0
+boss spawned
+steam vent ruin built: true
+steam vent blocks found: 0
+vent spot 504,1026 surface=63 floor=56 atriumTop=-10 blockAtSurface=Block{minecraft:water}[level=0]
+boss state=0 phase=1 hp=600.0/600.0
+compass from 0,0 -> BlockPos{x=536, y=-30, z=1032}
+ticked 260 server ticks with the boss loaded
+RESULT=OK
+
+[16:19:30] [Server thread/INFO] (Minecraft) Stopping server
+[16:19:30] [Server thread/INFO] (Minecraft) Saving players
+[16:19:30] [Server thread/INFO] (Minecraft) Saving worlds
+[16:19:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[16:19:33] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[16:19:33] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[16:19:33] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:19:33] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:19:33] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:19:33] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796919524908.json
+
+BUILD SUCCESSFUL in 49s
+6 actionable tasks: 4 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
