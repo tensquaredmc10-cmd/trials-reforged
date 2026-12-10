@@ -168,7 +168,7 @@ Build logs, the self-test result and slice maps also go to the `ci-log` branch.
 ```
 pip install nbtlib numpy scipy pillow     # and ffmpeg with libvorbis for audio
 python3 tools/gen_structures.py           # structures, pools, worldgen, spawner configs, packs
-python3 tools/make_sovereign.py           # boss model, animations, texture, .bbmodel
+python3 tools/make_sovereign.py           # boss model, animations, texture, .bbmodel (PREVIEW=out.png also renders a preview)
 python3 tools/make_assets.py              # block assets, lang, sounds.json, advancements, icon
 python3 tools/make_audio.py               # sounds + music
 ```
