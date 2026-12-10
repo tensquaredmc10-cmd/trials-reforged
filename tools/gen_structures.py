@@ -895,15 +895,15 @@ def corridor(wing, step, variant):
 
 # ============================================================================ hallways (the spine of every wing)
 
-HALL_STEPS = 6                      # hallway slices per wing, then the wing core
-ROOM_STEPS = {3: (1, "w"), 5: (2, "e"), 6: (3, "w")}   # hallway step -> (wing room, which side it opens off)
-STAIR_STEPS = (2, 4)                # where the Wind Wing climbs and the Flooded Vault sinks
+HALL_STEPS = 7                      # hallway slices per wing, then the wing core
+ROOM_STEPS = {3: (1, "w"), 4: (2, "e"), 6: (3, "w")}   # hallway step -> (wing room, which side it opens off)
+STAIR_STEPS = (2, 5)                # where the Wind Wing climbs and the Flooded Vault sinks
 
 
 def hall(wing, step, variant):
     """9 x 8 x 9 hallway slice, the way vanilla trial chambers are built: a long tuff hallway with doors off its sides.
     Variants: plain, spawner, ambush, vented (wind), flooded (water gutters), rise / sink (a 9 x 12 x 9 staircase slice
-    that climbs or drops 4 blocks; wind climbs, the flooded wing sinks). A side door of steps 3, 5 and 6 opens into the
+    that climbs or drops 4 blocks; wind climbs, the flooded wing sinks). A side door of steps 3, 4 and 6 opens into the
     wing's rooms (see ROOM_STEPS); every other side door leads to a supply room, an ambush, a secret, or is sealed."""
     p = PAL[wing]
     stairs_ = variant in ("rise", "sink")
@@ -963,7 +963,7 @@ def hall(wing, step, variant):
     t.set(4, H - 1, 2, emitter(THEME[wing]))
     t.jigsaw(4, entry_y, 0, "north_up")
     nxt = f"{NS}:{wing}/hall_{step + 1}" if step < HALL_STEPS else f"{NS}:{wing}/core"
-    t.jigsaw(4, exit_y, 8, "south_up", pool=nxt, priority=5)
+    t.jigsaw(4, exit_y, 8, "south_up", pool=nxt, priority=5 if step < HALL_STEPS else 9)   # the wing core always gets its space first
     return t
 
 
@@ -1310,7 +1310,7 @@ def main():
         base = os.path.join(d, "data")
         # shorter wings: the hallway ends at the wing core after room N
         for wing in WINGS:
-            pool(f"{wing}/hall_{4 if rooms == 1 else 6}", [(f"{NS}:{wing}/core", 1)], base=base)
+            pool(f"{wing}/hall_{4 if rooms == 1 else 5}", [(f"{NS}:{wing}/core", 1)], base=base)
         structure_json(base, size_depth=20, distance=96 if rooms == 2 else 72)
     d = os.path.join(rp, "spawner_keys")
     pack_meta(d, "Trials Reforged: spawners eject keys like vanilla")
