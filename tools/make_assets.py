@@ -202,4 +202,6 @@ for y in range(128):
         if 86 <= y < 110 and abs(x - 64) < (110 - y) * 0.9 and (x + y) % 3:
             px[x, y] = (210, 238, 248, 255)
 ico.save(os.path.join(A, "icon.png"))
+import make_textures  # noqa: E402  (better pixel art + 3D block models; overwrites the simple ones above)
+make_textures.main()
 print("assets written")

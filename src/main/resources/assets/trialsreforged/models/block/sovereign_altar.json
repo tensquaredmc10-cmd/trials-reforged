@@ -1,8 +1,171 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/block",
   "textures": {
+    "particle": "trialsreforged:block/sovereign_altar_side",
     "top": "trialsreforged:block/sovereign_altar_top",
     "side": "trialsreforged:block/sovereign_altar_side",
-    "bottom": "minecraft:block/oxidized_copper"
-  }
+    "prong": "trialsreforged:block/sovereign_altar_prong"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        16,
+        1
+      ],
+      "to": [
+        3,
+        20,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#prong"
+        },
+        "south": {
+          "texture": "#prong"
+        },
+        "east": {
+          "texture": "#prong"
+        },
+        "west": {
+          "texture": "#prong"
+        },
+        "up": {
+          "texture": "#prong"
+        },
+        "down": {
+          "texture": "#prong"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        16,
+        1
+      ],
+      "to": [
+        15,
+        20,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#prong"
+        },
+        "south": {
+          "texture": "#prong"
+        },
+        "east": {
+          "texture": "#prong"
+        },
+        "west": {
+          "texture": "#prong"
+        },
+        "up": {
+          "texture": "#prong"
+        },
+        "down": {
+          "texture": "#prong"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        16,
+        13
+      ],
+      "to": [
+        3,
+        20,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#prong"
+        },
+        "south": {
+          "texture": "#prong"
+        },
+        "east": {
+          "texture": "#prong"
+        },
+        "west": {
+          "texture": "#prong"
+        },
+        "up": {
+          "texture": "#prong"
+        },
+        "down": {
+          "texture": "#prong"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        16,
+        13
+      ],
+      "to": [
+        15,
+        20,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#prong"
+        },
+        "south": {
+          "texture": "#prong"
+        },
+        "east": {
+          "texture": "#prong"
+        },
+        "west": {
+          "texture": "#prong"
+        },
+        "up": {
+          "texture": "#prong"
+        },
+        "down": {
+          "texture": "#prong"
+        }
+      }
+    }
+  ]
 }
