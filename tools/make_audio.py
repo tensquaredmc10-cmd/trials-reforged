@@ -152,6 +152,7 @@ save(E + "phase", mix(boom(2.5, 50, 30) * 1.5, metal_hit(2.5, (110, 220, 330, 45
 save(E + "enrage", mix(LP(sweep(70, 45, 2.0, "saw") * (1 + 0.5 * np.sin(2 * np.pi * 9 * t(2.0))), 900) * 1.2, wind(2.0, 2000) * 0.5, boom(2.0, 80, 30)))
 save(E + "smash_tell", mix(sweep(120, 600, 0.9, "saw") * 0.3, wind(0.9, 1800) * np.linspace(0, 1, int(0.9 * SR))))
 save(E + "smash", mix(boom(1.6, 120, 25) * 2.2, metal_hit(1.0, (160, 250, 400), 3), LP(noise(1.6), 900) * np.exp(-3 * t(1.6))))
+save(E + "steam", mix(hp(noise(1.4), 2500) * np.exp(-2.2 * t(1.4)) * np.minimum(1, t(1.4) * 30), LP(noise(1.4), 600) * 0.3 * np.exp(-3 * t(1.4)), metal_hit(0.3, (1800, 2600), 20) * 0.3))
 save(E + "collapse", mix(*[delay(LP(noise(0.4), 500) * np.exp(-8 * t(0.4)), i * 0.11 + rng.random() * 0.05) for i in range(18)], boom(2.5, 60, 30)))
 
 # ============================================================================== chamber

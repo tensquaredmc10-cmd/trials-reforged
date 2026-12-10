@@ -119,6 +119,12 @@
       "trialsreforged:entity/trial_sovereign/collapse"
     ]
   },
+  "entity.trial_sovereign.steam": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.steam",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/steam"
+    ]
+  },
   "block.chamber.ambient": {
     "subtitle": "subtitles.trialsreforged.block.chamber.ambient",
     "sounds": [

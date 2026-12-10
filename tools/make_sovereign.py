@@ -31,9 +31,10 @@ rnd = random.Random(7)
 
 # ----------------------------------------------------------------------------------------------- model (geo space, px)
 # Bone: name, parent, pivot, rest rotation. Cube: bone, origin (min corner), size, material, rotation. Front of the model is -z.
-# Design: a hunched executioner in blackened copper plate, riding a black storm. Ember-red eyes, a molten core and
-# glowing cracks; a skull-like helm with fangs and swept-back horns, spikes everywhere, claws and forearm blades,
-# and a tattered cape.
+# Design: a steam-driven war engine. Blackened iron plate held together with brass bands and rivets, twin smokestacks
+# rising behind the shoulders, a furnace grille for a heart, spinning gears, hydraulic pistons on every joint,
+# goggle-lensed skull helm with a rebreather, a claw-and-blade left arm and a piston-hammer right fist.
+# It rides a black storm and leans forward like it's about to charge.
 BONES = []
 CUBES = []
 
@@ -51,6 +52,21 @@ def centred(b, cx, y, cz, w, h, d, mat, **kw):
     cube(b, [cx - w / 2, y, cz - d / 2], [w, h, d], mat, **kw)
 
 
+def gear(b, cx, cy, cz, axis, radius, thick, mat="brass"):
+    """A toothed gear from boxes: hub + two crossed tooth bars, copied at 45 degrees. axis = 'x' or 'z'."""
+    for rot in (0, 45):
+        for long_ in (True, False):
+            a, c = (radius * 2, 3) if long_ else (3, radius * 2)
+            if axis == "x":
+                size, r = [thick, c, a], [rot, 0, 0]
+            else:
+                size, r = [a, c, thick], [0, 0, rot]
+            centred(b, cx, cy - size[1] / 2, cz, size[0], size[1], size[2], mat, rotation=r if rot else None, pivot=[cx, cy, cz])
+    hub = [thick + 1, radius + 2, radius + 2] if axis == "x" else [radius + 2, radius + 2, thick + 1]
+    centred(b, cx, cy - hub[1] / 2, cz, hub[0], hub[1], hub[2], "iron")
+    centred(b, cx, cy - 1, cz, *([thick + 2, 2, 2] if axis == "x" else [2, 2, thick + 2]), "steel")
+
+
 bone("root", None, [0, 0, 0])
 
 # --- the black storm it rides
@@ -66,84 +82,106 @@ for i, (y, r) in enumerate([(2, 5), (9, 8), (17, 11), (25, 15)]):
     cube(name, [-r, y + 2, -r + 2], [2, 2, L], "storm")
     cube(name, [r - 2, y + 3, -r + 2], [2, 2, L], "storm")
     for sx, sz in ((1, 1), (-1, -1)):
-        cube(name, [sx * (r - 1) - 1, y + 4, sz * (r - 1) - 1], [2, 1, 2], "ember")   # embers caught in the storm
+        cube(name, [sx * (r - 1) - 1, y + 4, sz * (r - 1) - 1], [2, 1, 2], "ember")
 
-# --- body: hunched forward at rest
-bone("body", "root", [0, 32, 0], rotation=[14, 0, 0])
-centred("body", 0, 27, -7, 16, 9, 2, "armor", rotation=[-12, 0, 0], pivot=[0, 36, -7])   # faulds
-centred("body", 0, 27, 7, 14, 9, 2, "armor", rotation=[12, 0, 0], pivot=[0, 36, 7])
+# --- body: hunched forward, a boiler on a waist of pistons
+bone("body", "root", [0, 32, 0], rotation=[12, 0, 0])
+centred("body", 0, 27, -7, 16, 9, 2, "iron", rotation=[-12, 0, 0], pivot=[0, 36, -7])      # skirt plates
+centred("body", 0, 27, 7, 14, 9, 2, "iron", rotation=[12, 0, 0], pivot=[0, 36, 7])
 for sx in (-1, 1):
-    centred("body", sx * 9, 26, 0, 4, 10, 11, "armor", rotation=[0, 0, sx * 10], pivot=[sx * 8, 36, 0])
-centred("body", 0, 34, 0, 14, 6, 10, "chain")
+    centred("body", sx * 9, 26, 0, 4, 10, 11, "iron", rotation=[0, 0, sx * 10], pivot=[sx * 8, 36, 0])
+    centred("body", sx * 8, 33, -4, 3, 7, 3, "brass")              # waist pistons: housing...
+    centred("body", sx * 8, 38, -4, 2, 8, 2, "steel")              # ...and rod
+centred("body", 0, 34, 0, 13, 6, 10, "dark")                        # waist frame
 for i, y in enumerate((38, 41, 44)):
-    centred("body", 0, y, 0, 17 + i, 3, 12 + i, "armor" if i != 1 else "bronze")
-centred("body", 0, 47, 0, 24, 8, 16, "armor")
-centred("body", 0, 55, 0, 32, 10, 19, "armor")                     # massive upper chest
-centred("body", 0, 49, -9, 22, 14, 1, "breast")                     # cracked breastplate, molten seams
-centred("body", 0, 52, -10, 10, 10, 1, "bronze")
-centred("body", 0, 54, -11, 6, 6, 1, "core")                        # molten core
-centred("body", 0, 64, 0, 20, 5, 17, "bronze")                      # high collar
-for k, (y, h) in enumerate(((46, 5), (52, 7), (59, 9))):            # spine spikes
-    centred("body", 0, y, 10 + k, 2, h, 2, "spike", rotation=[-35, 0, 0], pivot=[0, y, 10])
-for sx in (-1, 1):                                                   # back exhaust vents, glowing
-    centred("body", sx * 7, 49, 11, 3, 12, 5, "dark")
-    centred("body", sx * 7, 51, 13.6, 2, 8, 1, "ember")
+    centred("body", 0, y, 0, 17 + i, 3, 12 + i, "iron" if i != 1 else "brass")
+centred("body", 0, 47, 0, 24, 8, 16, "iron")
+centred("body", 0, 55, 0, 32, 10, 19, "iron")                       # boiler chest
+centred("body", 0, 51, -9, 14, 12, 1, "brass")                      # furnace door frame
+centred("body", 0, 52, -10, 10, 10, 1, "grille")                    # furnace grille, glowing behind the bars
+centred("body", -10, 58, -10, 5, 5, 1, "gauge")                     # pressure gauge, needle in the red
+centred("body", 9, 59, -10, 4, 2, 1, "copper")                      # valve
+centred("body", 9, 57, -10.5, 2, 5, 2, "copper")
+centred("body", 0, 64, 0, 20, 5, 17, "brass")                       # collar ring
+for sx in (-1, 1):                                                   # twin smokestacks
+    centred("body", sx * 8, 56, 12, 5, 30, 5, "stack")
+    centred("body", sx * 8, 85, 12, 7, 2, 7, "brass")
+    centred("body", sx * 8, 70, 12, 6, 1, 6, "brass")
+    centred("body", sx * 13, 60, 8, 8, 2, 2, "copper")              # pipes to the shoulders
+bone("gear_back", "body", [0, 50, 11])
+gear("gear_back", 0, 50, 11, "z", 5, 2)
 
-bone("cape", "body", [0, 64, 9])                                     # tattered cape
-for k, (x, ln) in enumerate(((-10, 26), (-6, 31), (-2, 24), (2, 33), (6, 27), (10, 22))):
-    cube("cape", [x - 2, 64 - ln, 9], [4, ln, 1], "cloth")
-
-bone("head", "body", [0, 67, -2], rotation=[-10, 0, 0])             # head held low, glaring up
-centred("head", 0, 66, -1, 8, 3, 8, "chain")
-centred("head", 0, 68, -1, 13, 12, 13, "armor")                     # helm
-centred("head", 0, 71, -8, 11, 7, 1, "skull")                       # skull face
-centred("head", 0, 68, -8.2, 9, 3, 1, "jaw")                        # jaw with fangs
+bone("head", "body", [0, 67, -2], rotation=[-10, 0, 0])             # head held low
+centred("head", 0, 66, -1, 8, 3, 8, "dark")
+centred("head", 0, 68, -1, 13, 12, 13, "iron")
+centred("head", 0, 71, -8, 11, 7, 1, "skull")
+centred("head", 0, 67, -8.5, 7, 4, 2, "brass")                      # rebreather
+centred("head", 0, 68, -9.6, 5, 2, 1, "grille")
 for sx in (-1, 1):
-    centred("head", sx * 3, 76, -8.6, 3, 1, 1, "eye")               # ember eyes
-    centred("head", sx * 3, 77, -8.8, 5, 1, 1, "bronze", rotation=[0, 0, sx * 18], pivot=[sx * 3, 77.5, -8.8])  # angry brow
-    centred("head", sx * 7, 68, -1, 2, 9, 11, "armor")              # cheek guards
-    # swept-back horns, two segments
-    centred("head", sx * 6, 78, 0, 3, 7, 3, "spike", rotation=[-40, 0, -sx * 20], pivot=[sx * 6, 78, 0])
-    centred("head", sx * 8, 82, 5, 2, 8, 2, "spike", rotation=[-70, 0, -sx * 25], pivot=[sx * 8, 82, 5])
-for k, (x, h) in enumerate(((-3, 5), (0, 8), (3, 5))):              # spiked crown
-    centred("head", x, 80, -1, 2, h, 2, "spike")
+    centred("head", sx * 3, 75, -8.6, 4, 4, 1, "brass")             # goggle rims
+    centred("head", sx * 3, 76, -9.1, 2, 2, 1, "lens")              # red lenses
+    centred("head", sx * 3, 79, -8.8, 5, 1, 1, "iron", rotation=[0, 0, sx * 18], pivot=[sx * 3, 79.5, -8.8])  # brow
+    centred("head", sx * 7, 68, -1, 2, 9, 11, "iron")
+    centred("head", sx * 5, 66, -6, 2, 2, 7, "copper")              # breathing hoses
+    centred("head", sx * 5, 79, 3, 2, 6, 2, "stack")                # exhaust horns
+for k, (z, h) in enumerate(((-5, 4), (-1, 7), (3, 5))):             # saw-tooth crest
+    centred("head", 0, 80, z, 2, h, 3, "spike")
 
 for side, sx in (("left", 1), ("right", -1)):
     sh = f"{side}_shoulder"
     bone(sh, "body", [sx * 16, 63, 0])
-    centred(sh, sx * 22, 63, 0, 17, 6, 19, "armor")
-    centred(sh, sx * 24, 59, 0, 15, 5, 17, "armor")
-    centred(sh, sx * 25, 55, 0, 13, 4, 15, "bronze")
-    for k, (dx, dz, h, lean) in enumerate(((0, -5, 7, 15), (3, 1, 11, 22), (1, 6, 8, 30))):   # three spikes per pauldron
-        centred(sh, sx * (20 + dx), 69, dz, 2, h, 2, "spike", rotation=[0, 0, -sx * lean], pivot=[sx * (20 + dx), 69, dz])
+    centred(sh, sx * 22, 63, 0, 17, 6, 19, "iron")
+    centred(sh, sx * 24, 59, 0, 15, 5, 17, "iron")
+    centred(sh, sx * 25, 55, 0, 13, 4, 15, "brass")
+    for k, (dz, h, lean) in enumerate(((-5, 7, 15), (1, 10, 24))):
+        centred(sh, sx * 21, 69, dz, 2, h, 2, "spike", rotation=[0, 0, -sx * lean], pivot=[sx * 21, 69, dz])
+    g = f"gear_{side}"
+    bone(g, sh, [sx * 31, 61, 0])
+    gear(g, sx * 31, 61, 0, "x", 6, 2)
 
     arm = f"{side}_arm"
     bone(arm, sh, [sx * 22, 60, 0])
-    centred(arm, sx * 22, 46, 0, 10, 14, 10, "chain")
-    centred(arm, sx * 22, 44, 0, 12, 5, 12, "armor")
-    centred(arm, sx * 27, 45, 0, 2, 5, 2, "spike", rotation=[0, 0, -sx * 70], pivot=[sx * 27, 47, 0])  # elbow spike
+    centred(arm, sx * 22, 46, 0, 8, 14, 8, "dark")                  # exposed mechanical upper arm
+    centred(arm, sx * 22, 48, -5, 3, 9, 3, "brass")                 # hydraulic piston housing
+    centred(arm, sx * 22, 40, -5, 2, 8, 2, "steel")                 # piston rod down to the forearm
+    centred(arm, sx * 22, 44, 0, 12, 5, 12, "iron")                 # elbow
+    centred(arm, sx * 27, 45, 0, 2, 5, 2, "spike", rotation=[0, 0, -sx * 70], pivot=[sx * 27, 47, 0])
 
     fore = f"{side}_forearm"
     bone(fore, arm, [sx * 22, 46, 0])
-    centred(fore, sx * 22, 32, 0, 12, 13, 12, "armor")
-    centred(fore, sx * 22, 23, 0, 13, 9, 13, "armor")               # heavy gauntlet
-    centred(fore, sx * 22, 27, -7, 13, 3, 1, "bronze")
-    centred(fore, sx * 29, 14, 0, 1, 24, 4, "blade")                # forearm blade, longer than the fist
-    for k in range(4):                                              # talons
-        centred(fore, sx * 22 + (k - 1.5) * 3, 15, -5, 2, 8, 2, "claw", rotation=[-18, 0, 0], pivot=[sx * 22 + (k - 1.5) * 3, 23, -5])
+    centred(fore, sx * 22, 32, 0, 12, 13, 12, "iron")
+    centred(fore, sx * 22, 36, 0, 13, 2, 13, "brass")
+    if side == "left":
+        centred(fore, sx * 22, 23, 0, 13, 9, 13, "iron")
+        centred(fore, sx * 22, 27, -7, 13, 3, 1, "brass")
+        centred(fore, sx * 29, 14, 0, 1, 24, 4, "blade")
+        for k in range(4):
+            centred(fore, sx * 22 + (k - 1.5) * 3, 15, -5, 2, 8, 2, "claw", rotation=[-18, 0, 0], pivot=[sx * 22 + (k - 1.5) * 3, 23, -5])
+    else:
+        centred(fore, sx * 22, 18, 0, 16, 14, 16, "iron")           # piston hammer fist
+        centred(fore, sx * 22, 22, 0, 17, 2, 17, "brass")
+        centred(fore, sx * 22, 28, 0, 17, 2, 17, "brass")
+        centred(fore, sx * 22, 16, -8.5, 10, 10, 1, "grille")       # glowing striking face
+        centred(fore, sx * 22, 28, 7, 4, 10, 4, "brass")            # back piston
+        centred(fore, sx * 22, 36, 7, 2, 6, 2, "steel")
 
-ANIM_BONES = ["root", "vortex_0", "vortex_1", "vortex_2", "vortex_3", "body", "head", "cape", "left_shoulder",
-              "right_shoulder", "left_arm", "right_arm", "left_forearm", "right_forearm"]
+ANIM_BONES = ["root", "vortex_0", "vortex_1", "vortex_2", "vortex_3", "body", "head", "gear_back", "gear_left", "gear_right",
+              "left_shoulder", "right_shoulder", "left_arm", "right_arm", "left_forearm", "right_forearm"]
 
 # ----------------------------------------------------------------------------------------------- texture (hand-styled pixel art)
 
-ARMOR = (40, 46, 48)
-ARMOR_HI = (70, 80, 80)
-ARMOR_LO = (20, 22, 25)
-PATINA = (44, 82, 74)
-BRONZE = (118, 74, 46)
-BRONZE_HI = (168, 112, 66)
-BRONZE_LO = (70, 42, 28)
+IRON = (40, 42, 46)
+IRON_HI = (72, 76, 82)
+IRON_LO = (20, 21, 24)
+RUST = (92, 52, 34)
+BRASS = (196, 152, 66)
+BRASS_HI = (240, 206, 118)
+BRASS_LO = (124, 88, 34)
+COPPER = (190, 100, 62)
+COPPER_HI = (232, 150, 100)
+COPPER_LO = (118, 58, 36)
+STEEL = (168, 174, 180)
+STEEL_HI = (222, 228, 232)
 DARK = (30, 31, 34)
 DARK_HI = (52, 54, 58)
 DARK_LO = (16, 16, 18)
@@ -183,23 +221,11 @@ def mix(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def crack_mask(fw, fh, seed, density):
-    """Random-walk cracks across a face: the molten seams that glow through the armor."""
-    r = random.Random(seed)
-    cells = set()
-    for _ in range(max(1, int(fw * fh * density / 40))):
-        x, y = r.randrange(fw), r.randrange(fh)
-        for _ in range(r.randint(3, 9)):
-            cells.add((x, y))
-            x = min(fw - 1, max(0, x + r.choice((-1, 0, 1))))
-            y = min(fh - 1, max(0, y + r.choice((0, 1, 1))))
-    return cells
-
-
 def paint_face(px, gx, rect, mat, face, seed):
     fx, fy, fw, fh = rect
     big = fw >= 6 and fh >= 6
-    cracks = crack_mask(fw, fh, seed, 0.9 if mat == "breast" else 0.35) if mat in ("armor", "breast") and big else set()
+    r = random.Random(seed)
+    vent_row = r.randrange(2, max(3, fh - 2)) if mat == "iron" and big and face in ("north", "south", "east", "west") and r.random() < 0.35 else -1
     for y in range(fh):
         for x in range(fw):
             edge_tl = x == 0 or y == 0
@@ -207,61 +233,65 @@ def paint_face(px, gx, rect, mat, face, seed):
             n = rnd.random()
             a = 255
             glow = None
-            if mat in ("armor", "breast"):
-                col = ARMOR
-                if n < 0.2: col = ARMOR_HI
-                elif n < 0.35: col = ARMOR_LO
-                elif n < 0.42: col = mix(ARMOR, PATINA, 0.6)       # old oxidation
-                if edge_tl: col = BRONZE if n < 0.6 else BRONZE_LO
-                elif edge_br: col = ARMOR_LO
-                if big and face not in ("up", "down") and y > 0 and y % 7 == 0 and 0 < x < fw - 1:
-                    col = ARMOR_LO
-                if big and (x, y) in ((2, 2), (fw - 3, 2), (2, fh - 3), (fw - 3, fh - 3)):
-                    col = BRONZE_HI
-                if (x, y) in cracks and not edge_tl:
-                    col = EMBER if n < 0.7 else EMBER_HI
-                    glow = col
-            elif mat == "skull":
-                col = mix(BONE_C, ARMOR, 0.55)
-                if n < 0.3: col = mix(col, ARMOR_LO, 0.4)
-                if y == 0 or (x in (fw // 2 - 1, fw // 2) and y > fh - 3): col = ARMOR_LO  # brow + nose cavity
-            elif mat == "jaw":
-                col = ARMOR_LO
-                if y == fh - 1 and x % 2 == 0: col = BONE_C       # fangs
-                if y == fh - 2 and x % 4 == 1: col = BONE_C
-            elif mat == "eye":
-                col = EMBER_HI if x == fw // 2 else EMBER
+            if mat == "iron":
+                col = IRON
+                if n < 0.2: col = IRON_HI
+                elif n < 0.32: col = IRON_LO
+                elif n < 0.38: col = RUST                             # rust spots
+                if edge_tl: col = IRON_HI
+                elif edge_br: col = IRON_LO
+                if big and face not in ("up", "down") and (x in (1, fw - 2) and y % 4 == 2 or y in (1, fh - 2) and x % 4 == 2):
+                    col = BRASS_HI if (x + y) % 8 < 4 else BRASS                                     # rivet lines along every plate edge
+                if y == vent_row and 1 < x < fw - 2:
+                    col, glow = (EMBER if x % 2 else IRON_LO), (EMBER if x % 2 else None)   # heat vent slit
+                if big and face not in ("up", "down") and y > 0 and y % 8 == 0 and 0 < x < fw - 1 and y != vent_row:
+                    col = IRON_LO
+            elif mat == "brass":
+                col = BRASS
+                if n < 0.25: col = BRASS_HI
+                elif n < 0.45: col = BRASS_LO
+                if edge_tl: col = BRASS_HI
+                if edge_br: col = BRASS_LO
+                if fh >= 4 and y == fh // 2 and 0 < x < fw - 1: col = BRASS_LO
+            elif mat == "copper":
+                col = COPPER_HI if y == 0 or x == 0 else (COPPER if n > 0.3 else COPPER_LO)
+            elif mat == "steel":
+                col = STEEL_HI if x % 2 == 0 else STEEL
+            elif mat == "stack":
+                col = IRON if n > 0.25 else IRON_HI
+                if y % 6 == 0: col = BRASS                             # brass bands
+                if face == "up": col = DARK_LO if 0 < x < fw - 1 and 0 < y < fh - 1 else IRON_LO
+                if y >= fh - 2 and face != "up": col = mix(col, (10, 10, 10), 0.5)  # soot at the bottom
+            elif mat == "grille":
+                col = (EMBER if (x + y) % 3 else EMBER_HI)
+                if y % 2 == 1 or x in (0, fw - 1): col = IRON_LO       # bars
+                else: glow = col
+            elif mat == "gauge":
+                cx, cy = (fw - 1) / 2, (fh - 1) / 2
+                d = math.hypot(x - cx, y - cy)
+                col = BRASS if d > 1.8 else (230, 224, 200)
+                if d <= 1.8 and abs((x - cx) + (y - cy)) < 0.6 and x >= cx: col = (200, 20, 20)  # needle in the red
+            elif mat == "lens":
+                col = EMBER_HI if (x, y) == (0, 0) else EMBER
                 glow = col
-            elif mat == "bronze":
-                col = BRONZE
-                if n < 0.25: col = BRONZE_HI
-                elif n < 0.45: col = BRONZE_LO
-                if edge_br: col = BRONZE_LO
+            elif mat == "skull":
+                col = mix(BONE_C, IRON, 0.55)
+                if n < 0.3: col = mix(col, IRON_LO, 0.4)
+                if y == 0: col = IRON_LO
             elif mat == "spike":
-                t = y / max(1, fh - 1)
-                col = mix(DARK_HI, BONE_C, 0.25) if face in ("up",) else mix(ARMOR_HI, DARK_LO, t)
-                if face == "up": col = mix(BONE_C, ARMOR_HI, 0.4)
+                col = mix(IRON_HI, DARK_LO, y / max(1, fh - 1))
+                if face == "up": col = STEEL
             elif mat == "blade":
                 col = mix((150, 156, 160), (90, 96, 100), y / max(1, fh - 1))
-                if x == 0 or face in ("north",): col = (205, 210, 214)  # honed edge
-                if y > fh * 0.6 and n < 0.25: col = (110, 24, 18)        # stains
+                if x == 0 or face == "north": col = (205, 210, 214)
+                if y > fh * 0.6 and n < 0.25: col = (110, 24, 18)
             elif mat == "claw":
                 col = mix(DARK_HI, DARK_LO, y / max(1, fh - 1))
-                if y >= fh - 2: col = EMBER; glow = col                 # red-hot talon tips
-            elif mat == "chain":
-                col = DARK_HI if ((x + (y // 2) % 2) % 2 == 0) else DARK
-                if y % 2 == 1: col = mix(col, DARK_LO, 0.4)
+                if y >= fh - 2: col = EMBER; glow = col
             elif mat == "dark":
-                col = DARK if n > 0.2 else DARK_HI
+                col = DARK if n > 0.25 else DARK_HI
+                if x % 3 == 0: col = mix(col, BRASS_LO, 0.4)          # cables and struts
                 if edge_br: col = DARK_LO
-            elif mat == "cloth":
-                col = mix((46, 18, 20), (22, 10, 12), n)               # dried-blood crimson
-                if y > fh - 4 and (x + y) % 3 == 0:
-                    col, a = (0, 0, 0), 0                                # frayed, torn hem
-            elif mat == "core":
-                d = max(abs(x - (fw - 1) / 2), abs(y - (fh - 1) / 2)) / max(1, (fw - 1) / 2)
-                col = mix(EMBER_HI, (200, 30, 10), d)
-                glow = col
             elif mat == "ember":
                 col = EMBER if n < 0.6 else EMBER_HI
                 glow = col
@@ -278,7 +308,7 @@ def paint_face(px, gx, rect, mat, face, seed):
                 col = (255, 0, 255)
             px[fx + x, fy + y] = (*col, a)
             if glow is not None:
-                gx[fx + x, fy + y] = (*glow, 255 if mat in ("core", "eye") else 220)
+                gx[fx + x, fy + y] = (*glow, 255 if mat in ("grille", "lens") else 220)
 
 
 def paint(img, glow):
@@ -390,6 +420,11 @@ def anim(length, loop, frames, vortex_speed=360, hold=False):
             bones[b][ch] = {f"{t:.4f}": v for t, v in kf}
     for i, mul in enumerate((1.2, -0.9, 0.7, -0.5)):
         bones.setdefault(f"vortex_{i}", {})[ROT] = spin_frames(length, vortex_speed * mul, i * 30)
+    gear_speed = 90 + vortex_speed * 0.25
+    for g, axis, mul in (("gear_back", 2, 1.0), ("gear_left", 0, -1.0), ("gear_right", 0, 1.0)):
+        steps = max(2, int(length * 4) + 1)
+        bones.setdefault(g, {})[ROT] = {f"{length * k / (steps - 1):.4f}": [gear_speed * mul * length * k / (steps - 1) if axis == ax else 0 for ax in range(3)]
+                                        for k in range(steps)}
     a = {"animation_length": length, "bones": bones}
     if loop:
         a["loop"] = True
@@ -409,7 +444,6 @@ A = {}
 A["idle"] = anim(2.0, True, {
     "body": {ROT: [(0, [0, 0, 0]), (1, [2, 0, 0]), (2, [0, 0, 0])], POS: [(0, [0, 0, 0]), (1, [0, 1, 0]), (2, [0, 0, 0])]},
     "head": {ROT: [(0, [0, 0, 0]), (1, [-3, 4, 0]), (2, [0, 0, 0])]},
-    "cape": {ROT: [(0, [8, 0, 0]), (1, [14, 0, 2]), (2, [8, 0, 0])]},
     **arms([(0, [0, 0, -6]), (1, [5, 0, -9]), (2, [0, 0, -6])], [(0, [0, 0, 6]), (1, [5, 0, 9]), (2, [0, 0, 6])],
            [(0, [-10, 0, 0]), (2, [-10, 0, 0])], [(0, [-10, 0, 0]), (2, [-10, 0, 0])]),
 })

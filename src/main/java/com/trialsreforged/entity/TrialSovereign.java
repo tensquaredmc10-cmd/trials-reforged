@@ -200,12 +200,26 @@ public class TrialSovereign extends Monster implements GeoEntity {
         if (random.nextInt(p == 3 ? 1 : 3) == 0)
             l.addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.SMALL_FLAME,
                     getX() + random.nextGaussian() * 0.9, getY() + 2.2 + random.nextDouble() * 2.4, getZ() + random.nextGaussian() * 0.9, 0, 0.03, 0);
-        // the eyes smoulder
-        if (tickCount % 3 == 0) {
-            double fx = -Math.sin(yaw) * 0.55, fz = Math.cos(yaw) * 0.55;
-            double sx = Math.cos(yaw) * 0.2, sz = Math.sin(yaw) * 0.2;
+        double fx = -Math.sin(yaw), fz = Math.cos(yaw);   // forward
+        double rx = Math.cos(yaw), rz = Math.sin(yaw);    // right
+        // the goggle lenses smoulder
+        if (tickCount % 3 == 0)
             for (int side = -1; side <= 1; side += 2)
-                l.addParticle(ParticleTypes.SMALL_FLAME, getX() + fx + sx * side, getY() + 4.7, getZ() + fz + sz * side, 0, 0.01, 0);
+                l.addParticle(ParticleTypes.SMALL_FLAME, getX() + fx * 0.75 + rx * 0.19 * side, getY() + 4.75, getZ() + fz * 0.75 + rz * 0.19 * side, 0, 0.01, 0);
+        // twin smokestacks belch black smoke
+        for (int side = -1; side <= 1; side += 2) {
+            double sx = getX() - fx * 0.55 + rx * 0.5 * side, sz = getZ() - fz * 0.55 + rz * 0.5 * side;
+            l.addParticle(ParticleTypes.LARGE_SMOKE, sx, getY() + 5.55, sz, -fx * 0.02, 0.09 + random.nextDouble() * 0.04, -fz * 0.02);
+            if (random.nextInt(p == 3 ? 2 : 6) == 0)
+                l.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, sx, getY() + 5.6, sz, 0, 0.06, 0);
+        }
+        // steam vents from the waist pistons now and then, with a hiss
+        if (random.nextInt(p == 3 ? 40 : 90) == 0) {
+            for (int side = -1; side <= 1; side += 2)
+                for (int k = 0; k < 8; k++)
+                    l.addParticle(ParticleTypes.CLOUD, getX() + rx * 0.5 * side + fx * 0.25, getY() + 2.3, getZ() + rz * 0.5 * side + fz * 0.25,
+                            rx * side * 0.15 + random.nextGaussian() * 0.03, 0.02, rz * side * 0.15 + random.nextGaussian() * 0.03);
+            l.playLocalSound(getX(), getY() + 2, getZ(), ModSounds.SOVEREIGN_STEAM, SoundSource.HOSTILE, 1.2f, 0.8f + random.nextFloat() * 0.3f, false);
         }
         // a slow ring of omen sigils on the ground around it
         if (tickCount % 4 == 0) {

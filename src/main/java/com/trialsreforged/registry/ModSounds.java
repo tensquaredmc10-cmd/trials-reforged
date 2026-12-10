@@ -30,6 +30,7 @@ public final class ModSounds {
     public static final SoundEvent SOVEREIGN_ENRAGE = reg("entity.trial_sovereign.enrage");
     public static final SoundEvent SOVEREIGN_SMASH_TELL = reg("entity.trial_sovereign.smash_tell");
     public static final SoundEvent SOVEREIGN_SMASH = reg("entity.trial_sovereign.smash");
+    public static final SoundEvent SOVEREIGN_STEAM = reg("entity.trial_sovereign.steam");
     public static final SoundEvent SOVEREIGN_COLLAPSE = reg("entity.trial_sovereign.collapse");
     public static final SoundEvent MUSIC_SOVEREIGN = reg("music.trial_sovereign");
 

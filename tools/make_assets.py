@@ -141,7 +141,7 @@ SUB = {
     "entity.trial_sovereign.rods_tell": "Lightning rods charge", "entity.trial_sovereign.zap": "Lightning strikes",
     "entity.trial_sovereign.stun": "Sovereign stunned", "entity.trial_sovereign.phase": "Sovereign seals its armor",
     "entity.trial_sovereign.enrage": "Sovereign roars", "entity.trial_sovereign.smash_tell": "Sovereign leaps",
-    "entity.trial_sovereign.smash": "Ground smash", "entity.trial_sovereign.collapse": "Floor collapses",
+    "entity.trial_sovereign.smash": "Ground smash", "entity.trial_sovereign.collapse": "Floor collapses", "entity.trial_sovereign.steam": "Sovereign vents steam",
     "block.chamber.ambient": "Chamber hums", "block.wing_core.wave_start": "Wave begins", "block.wing_core.wave_clear": "Wave cleared",
     "block.wing_core.wing_clear": "Wing cleared", "block.puzzle.solved": "Puzzle solved", "block.puzzle.wrong": "Mechanism resets",
     "block.puzzle.click": "Mechanism clicks", "block.trial_gate.move": "Gate grinds", "block.brittle_tuff.crumble": "Floor crumbles",
