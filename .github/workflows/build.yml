@@ -82,6 +82,7 @@ jobs:
         if: always()
         run: |
           mkdir /tmp/log && cp build.log /tmp/log/build.log
+          cp flythrough.mp4 /tmp/log/ 2>/dev/null || true
           cp selftest.log /tmp/log/ 2>/dev/null || true
           cp build/selftest/selftest_result.txt build/selftest/slice_*.png /tmp/log/ 2>/dev/null || true
           find build/clientgametest/screenshots -name "*.png" ! -name "*fly_*" -exec cp {} /tmp/log/ \; 2>/dev/null || true
