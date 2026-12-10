@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "trialsreforged:block/wing_core_top",
+    "side": "trialsreforged:block/wing_core",
+    "bottom": "minecraft:block/copper_block"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:heavy_core"
+    },
+    "title": {
+      "translate": "advancements.trialsreforged.sovereign_slain.title"
+    },
+    "description": {
+      "translate": "advancements.trialsreforged.sovereign_slain.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "slain": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "trialsreforged:all_wings"
+}

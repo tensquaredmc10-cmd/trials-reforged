@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "theme=atrium": {
+      "model": "trialsreforged:block/ambient_emitter"
+    },
+    "theme=wind": {
+      "model": "trialsreforged:block/ambient_emitter"
+    },
+    "theme=forge": {
+      "model": "trialsreforged:block/ambient_emitter"
+    },
+    "theme=flooded": {
+      "model": "trialsreforged:block/ambient_emitter"
+    },
+    "theme=maze": {
+      "model": "trialsreforged:block/ambient_emitter"
+    },
+    "theme=arena": {
+      "model": "trialsreforged:block/ambient_emitter"
+    }
+  }
+}

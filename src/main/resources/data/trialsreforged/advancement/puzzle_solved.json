@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:lever"
+    },
+    "title": {
+      "translate": "advancements.trialsreforged.puzzle_solved.title"
+    },
+    "description": {
+      "translate": "advancements.trialsreforged.puzzle_solved.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "solved": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "trialsreforged:root"
+}

@@ -1,0 +1,208 @@
+{
+  "entity.trial_sovereign.awaken": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.awaken",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/awaken"
+    ]
+  },
+  "entity.trial_sovereign.ambient": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.ambient",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/ambient"
+    ]
+  },
+  "entity.trial_sovereign.hurt": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.hurt",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/hurt"
+    ]
+  },
+  "entity.trial_sovereign.clank": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.clank",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/clank"
+    ]
+  },
+  "entity.trial_sovereign.death": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.death",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/death"
+    ]
+  },
+  "entity.trial_sovereign.slam_tell": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.slam_tell",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/slam_tell"
+    ]
+  },
+  "entity.trial_sovereign.slam": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.slam",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/slam"
+    ]
+  },
+  "entity.trial_sovereign.volley_tell": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.volley_tell",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/volley_tell"
+    ]
+  },
+  "entity.trial_sovereign.gust": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.gust",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/gust"
+    ]
+  },
+  "entity.trial_sovereign.summon": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.summon",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/summon"
+    ]
+  },
+  "entity.trial_sovereign.vortex_tell": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.vortex_tell",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/vortex_tell"
+    ]
+  },
+  "entity.trial_sovereign.vortex_burst": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.vortex_burst",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/vortex_burst"
+    ]
+  },
+  "entity.trial_sovereign.rods_tell": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.rods_tell",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/rods_tell"
+    ]
+  },
+  "entity.trial_sovereign.zap": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.zap",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/zap"
+    ]
+  },
+  "entity.trial_sovereign.stun": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.stun",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/stun"
+    ]
+  },
+  "entity.trial_sovereign.phase": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.phase",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/phase"
+    ]
+  },
+  "entity.trial_sovereign.enrage": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.enrage",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/enrage"
+    ]
+  },
+  "entity.trial_sovereign.smash_tell": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.smash_tell",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/smash_tell"
+    ]
+  },
+  "entity.trial_sovereign.smash": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.smash",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/smash"
+    ]
+  },
+  "entity.trial_sovereign.collapse": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.collapse",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/collapse"
+    ]
+  },
+  "block.chamber.ambient": {
+    "subtitle": "subtitles.trialsreforged.block.chamber.ambient",
+    "sounds": [
+      "trialsreforged:block/chamber/ambient"
+    ]
+  },
+  "block.wing_core.wave_start": {
+    "subtitle": "subtitles.trialsreforged.block.wing_core.wave_start",
+    "sounds": [
+      "trialsreforged:block/wing_core/wave_start"
+    ]
+  },
+  "block.wing_core.wave_clear": {
+    "subtitle": "subtitles.trialsreforged.block.wing_core.wave_clear",
+    "sounds": [
+      "trialsreforged:block/wing_core/wave_clear"
+    ]
+  },
+  "block.wing_core.wing_clear": {
+    "subtitle": "subtitles.trialsreforged.block.wing_core.wing_clear",
+    "sounds": [
+      "trialsreforged:block/wing_core/wing_clear"
+    ]
+  },
+  "block.puzzle.solved": {
+    "subtitle": "subtitles.trialsreforged.block.puzzle.solved",
+    "sounds": [
+      "trialsreforged:block/puzzle/solved"
+    ]
+  },
+  "block.puzzle.wrong": {
+    "subtitle": "subtitles.trialsreforged.block.puzzle.wrong",
+    "sounds": [
+      "trialsreforged:block/puzzle/wrong"
+    ]
+  },
+  "block.puzzle.click": {
+    "subtitle": "subtitles.trialsreforged.block.puzzle.click",
+    "sounds": [
+      "trialsreforged:block/puzzle/click"
+    ]
+  },
+  "block.trial_gate.move": {
+    "subtitle": "subtitles.trialsreforged.block.trial_gate.move",
+    "sounds": [
+      "trialsreforged:block/trial_gate/move"
+    ]
+  },
+  "block.brittle_tuff.crumble": {
+    "subtitle": "subtitles.trialsreforged.block.brittle_tuff.crumble",
+    "sounds": [
+      "trialsreforged:block/brittle_tuff/crumble"
+    ]
+  },
+  "block.rust.tick": {
+    "subtitle": "subtitles.trialsreforged.block.rust.tick",
+    "sounds": [
+      "trialsreforged:block/rust/tick"
+    ]
+  },
+  "block.wind_vent.blow": {
+    "subtitle": "subtitles.trialsreforged.block.wind_vent.blow",
+    "sounds": [
+      "trialsreforged:block/wind_vent/blow"
+    ]
+  },
+  "block.ambush.trigger": {
+    "subtitle": "subtitles.trialsreforged.block.ambush.trigger",
+    "sounds": [
+      "trialsreforged:block/ambush/trigger"
+    ]
+  },
+  "block.secret.found": {
+    "subtitle": "subtitles.trialsreforged.block.secret.found",
+    "sounds": [
+      "trialsreforged:block/secret/found"
+    ]
+  },
+  "music.trial_sovereign": {
+    "sounds": [
+      {
+        "name": "trialsreforged:music/trial_sovereign",
+        "stream": true
+      }
+    ]
+  }
+}

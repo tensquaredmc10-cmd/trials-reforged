@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "trialsreforged:block/wind_vent"
+    },
+    "facing=down": {
+      "model": "trialsreforged:block/wind_vent",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "trialsreforged:block/wind_vent",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "trialsreforged:block/wind_vent",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trialsreforged:block/wind_vent",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "trialsreforged:block/wind_vent",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

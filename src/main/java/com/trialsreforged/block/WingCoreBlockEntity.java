@@ -205,7 +205,10 @@ public class WingCoreBlockEntity extends BlockEntity {
                 TRUtil.tell(level, top, 64, Component.literal("All four wings are clear. Far below, the arena seal grinds open.").withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
         TRUtil.tell(level, top, 24, Component.literal(wing.displayName + " cleared" + (ominous ? " (ominous)" : "") + "! The core yields a key.").withStyle(ChatFormatting.GREEN), true);
-        if (wing != WingType.NONE) TRUtil.grantNearby(level, top, 24, "wing_" + wing.getSerializedName(), "cleared");
+        if (wing != WingType.NONE) {
+            TRUtil.grantNearby(level, top, 24, "wing_" + wing.getSerializedName(), "cleared");
+            TRUtil.grantNearby(level, top, 24, "all_wings", wing.getSerializedName());
+        }
         setChanged();
     }
 

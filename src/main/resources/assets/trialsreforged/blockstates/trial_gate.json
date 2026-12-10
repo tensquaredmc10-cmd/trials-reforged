@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "kind=door,open=true": {
+      "model": "trialsreforged:block/trial_gate"
+    },
+    "kind=door,open=false": {
+      "model": "trialsreforged:block/trial_gate"
+    },
+    "kind=lock,open=true": {
+      "model": "trialsreforged:block/trial_gate"
+    },
+    "kind=lock,open=false": {
+      "model": "trialsreforged:block/trial_gate"
+    }
+  }
+}

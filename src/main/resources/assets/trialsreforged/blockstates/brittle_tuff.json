@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "trialsreforged:block/brittle_tuff"
+    },
+    "stage=1": {
+      "model": "trialsreforged:block/brittle_tuff_cracking"
+    },
+    "stage=2": {
+      "model": "trialsreforged:block/brittle_tuff"
+    }
+  }
+}

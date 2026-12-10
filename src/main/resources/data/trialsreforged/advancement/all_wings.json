@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:trial_key"
+    },
+    "title": {
+      "translate": "advancements.trialsreforged.all_wings.title"
+    },
+    "description": {
+      "translate": "advancements.trialsreforged.all_wings.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wind": {
+      "trigger": "minecraft:impossible"
+    },
+    "forge": {
+      "trigger": "minecraft:impossible"
+    },
+    "flooded": {
+      "trigger": "minecraft:impossible"
+    },
+    "maze": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "trialsreforged:wing_maze"
+}

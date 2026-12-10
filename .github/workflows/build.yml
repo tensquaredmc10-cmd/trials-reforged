@@ -37,10 +37,22 @@ jobs:
           set -o pipefail
           ./gradlew build --stacktrace ${{ steps.v.outputs.args }} 2>&1 | tee build.log
 
+      - name: Self test on a real server (places a chamber, renders slice maps, ticks the boss)
+        run: |
+          set -o pipefail
+          mkdir -p build/selftest && echo "eula=true" > build/selftest/eula.txt
+          printf "level-seed=20261210\nonline-mode=false\nview-distance=4\nsimulation-distance=4\nmax-tick-time=-1\n" > build/selftest/server.properties
+          timeout 1500 ./gradlew runSelftest ${{ steps.v.outputs.args }} 2>&1 | tee selftest.log || true
+          cat build/selftest/selftest_result.txt || true
+          grep -q "RESULT=OK" build/selftest/selftest_result.txt
+
       - name: Save the build log to the ci-log branch (so errors can be read without logging in)
-        if: failure()
+        if: always()
         run: |
           mkdir /tmp/log && cp build.log /tmp/log/build.log
+          cp selftest.log /tmp/log/ 2>/dev/null || true
+          cp build/selftest/selftest_result.txt build/selftest/slice_*.png /tmp/log/ 2>/dev/null || true
+          grep -i "error\|exception\|failed to\|couldn't" selftest.log 2>/dev/null | grep -iv "selftest\|\[STDERR\]: *at " | head -200 > /tmp/log/selftest_errors.txt || true
           grep -n "error:\|warning: \[removal\]\|FAILURE\|What went wrong" -A3 build.log | head -400 > /tmp/log/errors.txt || true
           cd /tmp/log && git init -q && git checkout -q -b ci-log
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"

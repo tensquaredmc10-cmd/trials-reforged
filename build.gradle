@@ -19,6 +19,15 @@ repositories {
 
 loom {
     splitEnvironmentSourceSets()
+    runs {
+        // CI self test: places a chamber, renders slice maps, ticks the boss. See src/main/java/com/trialsreforged/debug/SelfTest.java
+        selftest {
+            inherit server
+            name "Self Test"
+            vmArg "-Dtrialsreforged.selftest=true"
+            runDir "build/selftest"
+        }
+    }
     mods {
         "trialsreforged" {
             sourceSet sourceSets.main

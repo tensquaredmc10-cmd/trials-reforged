@@ -44,6 +44,7 @@ public final class TrialsReforged implements ModInitializer {
         ChamberRules.init();
         TRCommands.init();
         registerConfigPacks();
+        com.trialsreforged.debug.SelfTest.init();
         LOG.info("Trials Reforged loaded (structure size: {}, rarity: {}){}", TRConfig.get().structureSize, TRConfig.get().spawnRarity,
                 untraceablePresent() ? ", running alongside Untraceable SMP" : "");
     }

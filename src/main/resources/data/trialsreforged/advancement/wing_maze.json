@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:tuff_bricks"
+    },
+    "title": {
+      "translate": "advancements.trialsreforged.wing_maze.title"
+    },
+    "description": {
+      "translate": "advancements.trialsreforged.wing_maze.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "cleared": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "trialsreforged:root"
+}
