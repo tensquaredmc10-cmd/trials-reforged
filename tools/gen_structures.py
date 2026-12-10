@@ -54,6 +54,7 @@ class T:
     def __init__(self, w, h, d, fill="minecraft:air"):
         self.w, self.h, self.d = w, h, d
         self.blocks = {}
+        self.theme = None   # set by room_shell / corridors / side rooms: save() then dresses the shell (see dress())
         if fill:
             self.fill(0, 0, 0, w - 1, h - 1, d - 1, fill)
 
@@ -90,6 +91,8 @@ class T:
         })
 
     def save(self, rel):
+        if self.theme:
+            dress(self, self.theme)
         path = os.path.join(DATA, NS, "structure", rel + ".nbt")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         palette, index, blocks = [], {}, []
@@ -212,8 +215,152 @@ def alcove_north_wall(t, cx, y, zwall, p, ominous=True):
     t.fill(cx - 2, y + 1, zwall - 3, cx + 2, y + 3, zwall - 3, gate("lock"))
 
 
+GRATE = {"wind": "waxed_oxidized_copper_grate", "forge": "waxed_copper_grate", "flooded": "waxed_weathered_copper_grate",
+         "maze": "waxed_exposed_copper_grate", "atrium": "waxed_copper_grate", "arena": "waxed_oxidized_copper_grate"}
+CHISELED_COPPER = {"wind": "waxed_oxidized_chiseled_copper", "forge": "waxed_chiseled_copper", "flooded": "waxed_weathered_chiseled_copper",
+                   "maze": "waxed_exposed_chiseled_copper", "atrium": "waxed_chiseled_copper", "arena": "waxed_oxidized_chiseled_copper"}
+SHELL_WALLS = ("minecraft:tuff_bricks", "tuff_bricks")
+
+
+def _is(state, *names):
+    base = state.split("[")[0]
+    if not base.startswith("minecraft:") and ":" not in base:
+        base = "minecraft:" + base
+    return any(base == (n if ":" in n else "minecraft:" + n) for n in names)
+
+
+def dress(t, theme):
+    """Turns a plain tuff box into vanilla-style trial chamber architecture, the way Mojang's own chambers are built:
+    a polished-tuff base course and top course, chiseled-tuff-brick pilasters, a copper band, copper-grate vent panels,
+    a stair cornice under the ceiling, copper beams across the ceiling, and a bordered floor with chiseled studs and
+    copper inlays. It only restyles plain shell blocks (walls, floor, ceiling) after the room is finished, so doors,
+    jigsaws, puzzles, spawners, vaults and every mechanism stay exactly where the room put them. Pilasters only step out
+    into the room where the whole column is empty, the floor under it is solid, and nothing moves nearby."""
+    p = PAL[theme]
+    w, h, d = t.w, t.h, t.d
+    wall = p["wall"]
+    trim = p["trim"]
+    grate = f"{GRATE[theme]}[waterlogged=false]"
+    chis_cu = CHISELED_COPPER[theme]
+    has_moving = any(_is(st, "piston", "sticky_piston") or st.startswith(f"{NS}:brittle_tuff") for (st, _) in t.blocks.values())
+    rnd = random.Random(w * 131 + h * 17 + d)
+
+    def boundary_u(x, z):
+        """Position along the wall, or None when not on a side wall."""
+        if x == 0 or x == w - 1:
+            return z
+        if z == 0 or z == d - 1:
+            return x
+        return None
+
+    def wall_ok(x, y, z):
+        return _is(t.get(x, y, z), wall)
+
+    # ---- walls
+    for (x, y, z), (st, nbt) in list(t.blocks.items()):
+        if nbt is not None or y <= 0 or y >= h - 1 or not _is(st, wall):
+            continue
+        u = boundary_u(x, z)
+        if u is None:
+            continue
+        span = d if (x == 0 or x == w - 1) else w
+        if u <= 0 or u >= span - 1:
+            continue   # the corners stay plain tuff bricks
+        pil = u % 6 == 3
+        if y == 1:
+            new = "chiseled_tuff" if pil else "polished_tuff"
+        elif y == h - 2:
+            new = "polished_tuff"
+        elif pil:
+            new = chis_cu if y == h // 2 else "chiseled_tuff_bricks"
+        elif h >= 9 and y == 4:
+            new = trim
+        elif h >= 11 and 6 <= y <= h - 4 and (u // 6) % 2 == 0 and u % 6 in (2, 4):
+            new = grate
+        elif theme == "maze" and rnd.random() < 0.10:
+            new = rnd.choice(("tuff", "cobbled_deepslate", "chiseled_tuff"))
+        else:
+            continue
+        t.blocks[(x, y, z)] = (new, None)
+
+    # ---- floor: tuff-brick border, chiseled tuff studs, copper inlays along the centre lines
+    cx, cz = w // 2, d // 2
+    for x in range(1, w - 1):
+        for z in range(1, d - 1):
+            st = t.get(x, 0, z)
+            if not _is(st, p["floor"], p["accent"]) or (x, 0, z) in t.blocks and t.blocks[(x, 0, z)][1] is not None:
+                continue
+            if x in (1, w - 2) or z in (1, d - 2):
+                new = "tuff_bricks" if not _is(p["floor"], "tuff_bricks") else "polished_tuff"
+            elif x % 4 == 2 and z % 4 == 2:
+                new = "chiseled_tuff"
+            elif (x == cx or z == cz) and min(w, d) >= 9:
+                new = trim
+            else:
+                new = p["floor"]
+            t.blocks[(x, 0, z)] = (new, None)
+
+    # ---- ceiling: copper beams on a 4-grid, polished tuff between
+    for x in range(1, w - 1):
+        for z in range(1, d - 1):
+            if not wall_ok(x, h - 1, z):
+                continue
+            if x % 4 == 0 and z % 4 == 0:
+                new = p["pillar"]
+            elif x % 4 == 0 or z % 4 == 0:
+                new = trim
+            else:
+                new = "polished_tuff"
+            t.blocks[(x, h - 1, z)] = (new, None)
+
+    # ---- cornice: upside-down tuff brick stairs along the top of every wall (only into empty cells)
+    if h >= 7:
+        y = h - 2
+        for x in range(1, w - 1):
+            for z in range(1, d - 1):
+                face = None
+                if z == 1: face = "north"
+                elif z == d - 2: face = "south"
+                elif x == 1: face = "west"
+                elif x == w - 2: face = "east"
+                if face is None:
+                    continue
+                st = t.get(x, y, z)
+                if not (_is(st, "air") or st == trim) or (x in (1, w - 2) and z in (1, d - 2)):
+                    continue
+                t.blocks[(x, y, z)] = (f"tuff_brick_stairs[facing={face},half=top,shape=straight,waterlogged=false]", None)
+
+    # ---- pilasters stepping out of the wall (depth, so the room stops reading as a box)
+    if has_moving or h < 7:
+        return
+    for (x, z, dx, dz) in [(1, zz, 1, 0) for zz in range(2, d - 2)] + [(w - 2, zz, -1, 0) for zz in range(2, d - 2)] \
+            + [(xx, 1, 0, 1) for xx in range(2, w - 2)] + [(xx, d - 2, 0, -1) for xx in range(2, w - 2)]:
+        u = z if dx else x
+        if u % 6 != 3:
+            continue
+        wx, wz = x - dx, z - dz        # the wall cell behind it
+        if not all(_is(t.get(wx, yy, wz), "chiseled_tuff_bricks", "chiseled_tuff", "polished_tuff", chis_cu) for yy in range(1, h - 2)):
+            continue                    # a doorway or something special in the wall here
+        if not all(_is(t.get(x, yy, z), "air") for yy in range(1, h - 2)):
+            continue
+        if not all(_is(t.get(x + dx, yy, z + dz), "air") for yy in range(1, 4)):
+            continue                    # keep the walkway in front clear
+        below = t.get(x, 0, z)
+        if _is(below, "air", "water") or "brittle" in below or "jigsaw" in below:
+            continue
+        if any(not _is(t.get(x + a, yy, z + b), "air", "chiseled_tuff_bricks", "polished_tuff", "chiseled_tuff", chis_cu, wall, trim)
+               and "stairs" not in t.get(x + a, yy, z + b)
+               for yy in range(1, h - 2) for (a, b) in ((dz, dx), (-dz, -dx))):
+            continue                    # something useful (a ladder, a lever, a chest) sits right beside it
+        t.set(x, 1, z, "polished_tuff")
+        for yy in range(2, h - 2):
+            t.set(x, yy, z, chis_cu if yy == h // 2 else "chiseled_tuff_bricks")
+
+
 def room_shell(t, theme, door_n=None, door_s=None, door_w=True, door_e=True, floor_y=0):
-    """Tuff room with pillars, copper trim, copper bulb lights, an ambient vent and doorways. Returns the palette."""
+    """Tuff room with pillars, copper trim, copper bulb lights, an ambient vent and doorways. Returns the palette.
+    dress() restyles the shell into vanilla-style trial chamber architecture when the template is saved."""
+    t.theme = theme
     p = PAL[theme]
     w, h, d = t.w, t.h, t.d
     t.box(0, 0, 0, w - 1, h - 1, d - 1, p["wall"], floor=p["floor"], ceil=p["wall"])
@@ -621,6 +768,7 @@ def corridor(wing, step, variant):
     """7 x 7 x 5 corridor. Variants: plain, ambush, spawner, vented (wind), flooded floor."""
     p = PAL[wing]
     t = T(7, 7, 5)
+    t.theme = wing
     t.box(0, 0, 0, 6, 6, 4, p["wall"], floor=p["floor"], ceil=p["wall"])
     t.fill(2, 1, 0, 4, 3, 0, "air"); t.fill(2, 1, 4, 4, 3, 4, "air")
     t.fill(1, 1, 1, 5, 5, 3, "air")
@@ -651,6 +799,7 @@ def side_piece(wing, kind):
     """9 wide x 8 tall x 16 deep: a short passage then a small room. Entry on the north face."""
     p = PAL[wing]
     t = T(9, 8, 16)
+    t.theme = wing
     t.box(0, 0, 0, 8, 7, 15, p["wall"], floor=p["floor"], ceil=p["wall"])
     t.fill(1, 1, 1, 7, 6, 14, "air")
     # passage walls (3 wide)
