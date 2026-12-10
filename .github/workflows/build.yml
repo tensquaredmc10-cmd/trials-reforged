@@ -1,0 +1,60 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve newest Fabric Loader, Fabric API and GeckoLib for 1.21.11
+        id: v
+        run: |
+          M=https://maven.fabricmc.net/net/fabricmc
+          A=$(curl -fs $M/fabric-api/fabric-api/maven-metadata.xml | grep -o '<version>[0-9.]*+1\.21\.11</version>' | sed 's/<[^>]*>//g' | sort -V | tail -1 || true)
+          L=$(curl -fs $M/fabric-loader/maven-metadata.xml | grep -o '<version>0\.[0-9]*\.[0-9]*</version>' | sed 's/<[^>]*>//g' | sort -V | tail -1 || true)
+          G=$(curl -fs https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-fabric-1.21.11/maven-metadata.xml | grep -o '<version>5\.[0-9.]*</version>' | sed 's/<[^>]*>//g' | sort -V | tail -1 || true)
+          ARGS=""
+          [ -n "$A" ] && ARGS="$ARGS -Pfabric_version=$A"
+          [ -n "$L" ] && ARGS="$ARGS -Ploader_version=$L"
+          [ -n "$G" ] && ARGS="$ARGS -Pgeckolib_version=$G"
+          echo "fabric-api=$A loader=$L geckolib=$G"
+          echo "args=$ARGS" >> $GITHUB_OUTPUT
+
+      - name: Build
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace ${{ steps.v.outputs.args }} 2>&1 | tee build.log
+
+      - name: Save the build log to the ci-log branch (so errors can be read without logging in)
+        if: failure()
+        run: |
+          mkdir /tmp/log && cp build.log /tmp/log/build.log
+          grep -n "error:\|warning: \[removal\]\|FAILURE\|What went wrong" -A3 build.log | head -400 > /tmp/log/errors.txt || true
+          cd /tmp/log && git init -q && git checkout -q -b ci-log
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add . && git commit -qm "build log for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-log
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trials-reforged
+          path: build/libs/*.jar
+
+      - name: Publish jar as a release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Trials Reforged build ${{ github.run_number }}
+          files: build/libs/trials-reforged-*[0-9].jar

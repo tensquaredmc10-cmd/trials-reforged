@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "trialsreforged",
+  "version": "${version}",
+  "name": "Trials Reforged",
+  "description": "A much bigger Trial Chamber with four themed wings, puzzles, traps, secret rooms and a boss: the Trial Sovereign. The vanilla loot stays exactly the same; only how you earn it changes. Works alongside Untraceable SMP.",
+  "authors": ["tensquaredmc10"],
+  "contact": { "sources": "https://github.com/tensquaredmc10-cmd/trials-reforged" },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/trialsreforged/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.trialsreforged.TrialsReforged"],
+    "client": ["com.trialsreforged.client.TrialsReforgedClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "geckolib": ">=5.0.0"
+  },
+  "suggests": {
+    "fracture": "*"
+  }
+}
