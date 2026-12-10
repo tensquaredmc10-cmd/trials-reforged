@@ -27,6 +27,13 @@ loom {
             vmArg "-Dtrialsreforged.selftest=true"
             runDir "build/selftest"
         }
+        // CI client test: screenshots of the blocks and the Trial Sovereign. See src/client/java/.../test/SovereignClientTest.java
+        clientgametest {
+            inherit client
+            name "Client Game Test"
+            vmArg "-Dfabric.client.gametest"
+            runDir "build/clientgametest"
+        }
     }
     mods {
         "trialsreforged" {
