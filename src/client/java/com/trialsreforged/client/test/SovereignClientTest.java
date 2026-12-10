@@ -283,15 +283,18 @@ public class SovereignClientTest implements FabricClientGameTest {
         }
         if (Double.isNaN(path[n * 3])) return;
         double ax = path[n * 3], ay = path[n * 3 + 1], az = path[n * 3 + 2];
-        s.runCommand(String.format(java.util.Locale.ROOT, "summon trialsreforged:trial_sovereign %.2f %.2f %.2f {Rotation:[180f,0f]}", ax, ay - 4, az));
+        s.runCommand(String.format(java.util.Locale.ROOT, "summon trialsreforged:trial_sovereign %.2f %.2f %.2f {Rotation:[180f,0f],NoAI:1b}", ax, ay, az));
         s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f", ax, ay + 2, az - 11));
         ctx.waitTicks(80);
         sp.getClientWorld().waitForChunksRender();
-        for (int k = 0; k < 120; k++) {
-            double a = Math.PI + k * (Math.PI * 1.2 / 120);
-            double px = ax + Math.sin(a) * 10.5, pz = az + Math.cos(a) * 10.5;
+        for (int k = 0; k < 150; k++) {
+            if (k == 55) s.runCommand("trialsreforged sovereign stun");
+            if (k == 95) s.runCommand("trialsreforged sovereign phase3");
+            double a = Math.PI + k * (Math.PI * 1.4 / 150);
+            double r = 8.5 - k * 0.012;
+            double px = ax + Math.sin(a) * r, pz = az + Math.cos(a) * r;
             float yw = (float) Math.toDegrees(Math.atan2(-(ax - px), az - pz));
-            s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f 8", px, ay + 1.5, pz, yw));
+            s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f -8", px, ay + 1.0, pz, yw));
             ctx.waitTicks(1);
             ctx.takeScreenshot(String.format("fly_%04d", frame++));
         }
