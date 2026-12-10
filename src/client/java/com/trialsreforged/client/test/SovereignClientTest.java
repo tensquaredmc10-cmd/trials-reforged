@@ -134,6 +134,41 @@ public class SovereignClientTest implements FabricClientGameTest {
                 }
                 return out;
             });
+            int[] rooms = s.computeOnServer(server -> {
+                var level = server.overworld();
+                var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                        .getOrThrow(com.trialsreforged.chamber.Chambers.STRUCTURE);
+                var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                        net.minecraft.core.HolderSet.direct(holder), net.minecraft.core.BlockPos.ZERO, 100, false);
+                String[] want = {"wind/room_", "forge/room_", "flooded/room_", "maze/room_", "wind/core", "forge/core", "side_secret", "shaft"};
+                int[] out = new int[want.length * 4];
+                java.util.Arrays.fill(out, Integer.MIN_VALUE);
+                if (found == null) return out;
+                var bp = found.getFirst();
+                var start = level.getChunk(bp.getX() >> 4, bp.getZ() >> 4).getStartForStructure(holder.value());
+                if (start == null) return out;
+                for (var piece : start.getPieces()) {
+                    String n = piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe ? pe.getElement().toString() : "";
+                    var b = piece.getBoundingBox();
+                    for (int i = 0; i < want.length; i++)
+                        if (n.contains(want[i]) && out[i * 4] == Integer.MIN_VALUE) {
+                            out[i * 4] = b.getCenter().getX(); out[i * 4 + 1] = b.minY(); out[i * 4 + 2] = b.minZ(); out[i * 4 + 3] = b.maxZ();
+                        }
+                }
+                return out;
+            });
+            String[] roomNames = {"wind_wing_room", "forge_wing_room", "flooded_wing_room", "maze_wing_room", "wind_wing_core", "forge_wing_core", "secret_room", "arena_shaft"};
+            for (int i = 0; i < roomNames.length; i++) {
+                if (rooms[i * 4] == Integer.MIN_VALUE) continue;
+                int x = rooms[i * 4], y = rooms[i * 4 + 1], z0 = rooms[i * 4 + 2], z1 = rooms[i * 4 + 3];
+                s.runCommand("tp @p " + x + ".5 " + (y + 2) + " " + (z0 + 2) + ".5 0 12");
+                ctx.waitTicks(60);
+                sp.getClientWorld().waitForChunksRender();
+                ctx.takeScreenshot(roomNames[i]);
+                s.runCommand("tp @p " + x + ".5 " + (y + 2) + " " + (z1 - 2) + ".5 180 12");
+                ctx.waitTicks(20);
+                ctx.takeScreenshot(roomNames[i] + "_back");
+            }
             if (spots.length == 13) {
                 if (spots[9] != Integer.MIN_VALUE) {
                     int vx = spots[9], vz = spots[11];
