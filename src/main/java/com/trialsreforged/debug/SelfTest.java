@@ -45,9 +45,25 @@ public final class SelfTest {
 
     private static void run(MinecraftServer server) {
         ServerLevel level = server.overworld();
-        int ox = 1600, oz = 1600;
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
-                "place structure trialsreforged:reforged_trial_chambers " + ox + " -30 " + oz);
+        int ox = 0, oz = 0;
+        // Find a naturally generated chamber the way /locate does, then let normal worldgen build it as chunks load.
+        try {
+            var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .getOrThrow(com.trialsreforged.chamber.Chambers.STRUCTURE);
+            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                    net.minecraft.core.HolderSet.direct(holder), BlockPos.ZERO, 100, false);
+            if (found != null) {
+                ox = found.getFirst().getX();
+                oz = found.getFirst().getZ();
+                out.append("located chamber at ").append(ox).append(", ").append(oz).append('\n');
+            } else {
+                out.append("locate found nothing within 100 chunks\n");
+                failed = true;
+            }
+        } catch (Exception e) {
+            out.append("locate error: ").append(e).append('\n');
+            failed = true;
+        }
         Map<String, Integer> counts = new TreeMap<>();
         Map<Block, Integer> colors = colorMap();
         int[] ys = {-58, -56, -52, -45, -38, -33, -29, -26, -23, -20, -17, -12, -6, 0};
@@ -64,7 +80,7 @@ public final class SelfTest {
                 Block b = s.getBlock();
                 String key = BuiltInRegistries.BLOCK.getKey(b).toString();
                 boolean ours = key.startsWith(TrialsReforged.MOD_ID) || b == Blocks.TRIAL_SPAWNER || b == Blocks.VAULT || b == Blocks.JIGSAW
-                        || key.contains("tuff_bricks") || key.contains("polished_tuff") || key.contains("copper");
+                        || key.contains("tuff_bricks") || key.contains("polished_tuff") || (key.contains("copper") && !key.contains("ore") && !key.contains("raw_"));
                 if (ours) {
                     counts.merge(key, 1, Integer::sum);
                     minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
