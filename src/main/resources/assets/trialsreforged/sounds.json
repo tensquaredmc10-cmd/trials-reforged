@@ -125,6 +125,66 @@
       "trialsreforged:entity/trial_sovereign/steam"
     ]
   },
+  "entity.trial_sovereign.step": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.step",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/step"
+    ]
+  },
+  "entity.trial_sovereign.roar": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.roar",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/roar"
+    ]
+  },
+  "entity.trial_sovereign.vent": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.vent",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/vent"
+    ]
+  },
+  "entity.trial_sovereign.rush_tell": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.rush_tell",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/rush_tell"
+    ]
+  },
+  "entity.trial_sovereign.rush": {
+    "subtitle": "subtitles.trialsreforged.entity.trial_sovereign.rush",
+    "sounds": [
+      "trialsreforged:entity/trial_sovereign/rush"
+    ]
+  },
+  "entity.clockwork_drone.buzz": {
+    "subtitle": "subtitles.trialsreforged.entity.clockwork_drone.buzz",
+    "sounds": [
+      "trialsreforged:entity/clockwork_drone/buzz"
+    ]
+  },
+  "entity.clockwork_drone.charge": {
+    "subtitle": "subtitles.trialsreforged.entity.clockwork_drone.charge",
+    "sounds": [
+      "trialsreforged:entity/clockwork_drone/charge"
+    ]
+  },
+  "entity.clockwork_drone.death": {
+    "subtitle": "subtitles.trialsreforged.entity.clockwork_drone.death",
+    "sounds": [
+      "trialsreforged:entity/clockwork_drone/death"
+    ]
+  },
+  "block.steam_vent.hiss": {
+    "subtitle": "subtitles.trialsreforged.block.steam_vent.hiss",
+    "sounds": [
+      "trialsreforged:block/steam_vent/hiss"
+    ]
+  },
+  "item.resonance_compass.tick": {
+    "subtitle": "subtitles.trialsreforged.item.resonance_compass.tick",
+    "sounds": [
+      "trialsreforged:item/resonance_compass/tick"
+    ]
+  },
   "block.chamber.ambient": {
     "subtitle": "subtitles.trialsreforged.block.chamber.ambient",
     "sounds": [

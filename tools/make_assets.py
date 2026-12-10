@@ -57,6 +57,19 @@ tex("wing_core", lambda x, y: (255, 220, 160) if math.hypot(x - 7.5, y - 7.5) < 
 tex("wing_core_top", lambda x, y: (255, 230, 180) if math.hypot(x - 7.5, y - 7.5) < 4 else jitter(COPPER, 10))
 tex("sovereign_altar_top", lambda x, y: (190, 250, 255) if (abs(x - 7.5) + abs(y - 7.5)) < 4 else (200, 120, 80) if (abs(x - 7.5) + abs(y - 7.5)) < 6 else jitter(OX, 8))
 tex("sovereign_altar_side", lambda x, y: jitter(OX, 8) if y > 4 else jitter(COPPER, 10))
+def molten(x, y):
+    """Red-hot copper bars over a furnace glow."""
+    bar = x % 4 in (0, 1) or y in (0, 15)
+    if bar:
+        return jitter((150, 52, 24), 10) if (x + y) % 5 else (196, 86, 40)
+    d = abs(y - 7.5) / 7.5
+    return jitter((255, int(200 - 90 * d), int(70 - 40 * d)), 12)
+
+
+tex("molten_grate", molten)
+tex("steam_vent_top", lambda x, y: (232, 236, 236) if math.hypot(x - 7.5, y - 7.5) < 2.2 else (32, 30, 30) if math.hypot(x - 7.5, y - 7.5) < 4.6
+    else (216, 150, 92) if math.hypot(x - 7.5, y - 7.5) < 5.8 else jitter(COPPER, 10) if (x + y) % 3 else jitter((150, 80, 52), 8))
+tex("steam_vent_side", lambda x, y: (226, 170, 104) if y in (1, 14) else (110, 62, 40) if y in (2, 13) else jitter(OX, 8) if (x * 3 + y) % 7 == 0 else jitter(COPPER, 10))
 tex("emitter_glow", lambda x, y: (200, 240, 255, 120) if (x % 4 == 1 and y % 4 == 1) else None)
 
 
@@ -88,6 +101,8 @@ cube_tb("wind_vent", f"{NS}:block/wind_vent_top", f"{NS}:block/wind_vent_side", 
 cube_all("ambush_trigger", "minecraft:block/chiseled_tuff")
 cube_tb("wing_core", f"{NS}:block/wing_core_top", f"{NS}:block/wing_core", "minecraft:block/copper_block")
 cube_all("puzzle_controller", "minecraft:block/tuff_bricks")
+cube_all("molten_grate", f"{NS}:block/molten_grate")
+cube_tb("steam_vent", f"{NS}:block/steam_vent_top", f"{NS}:block/steam_vent_side", "minecraft:block/cut_copper")
 cube_tb("sovereign_altar", f"{NS}:block/sovereign_altar_top", f"{NS}:block/sovereign_altar_side", "minecraft:block/oxidized_copper")
 
 bs = lambda name, variants: wj(os.path.join(A, "blockstates", name + ".json"), {"variants": variants})
@@ -100,20 +115,22 @@ bs("brittle_tuff", {"stage=0": m("brittle_tuff"), "stage=1": m("brittle_tuff_cra
 bs("ambient_emitter", {f"theme={t}": m("ambient_emitter") for t in ("atrium", "wind", "forge", "flooded", "maze", "arena")})
 bs("wind_vent", {"facing=up": m("wind_vent"), "facing=down": m("wind_vent", x=180), "facing=north": m("wind_vent", x=90),
                  "facing=south": m("wind_vent", x=90, y=180), "facing=west": m("wind_vent", x=90, y=270), "facing=east": m("wind_vent", x=90, y=90)})
-for n in ("ambush_trigger", "wing_core", "puzzle_controller", "sovereign_altar"):
+for n in ("ambush_trigger", "wing_core", "puzzle_controller", "sovereign_altar", "molten_grate", "steam_vent"):
     bs(n, {"": m(n)})
 
 BLOCKS = {
     "trial_gate": "Trial Gate", "sovereign_seal": "Sovereign Seal", "warded_tuff_bricks": "Warded Tuff Bricks",
     "cracked_tuff_bricks": "Cracked Tuff Bricks", "brittle_tuff": "Brittle Tuff", "ambient_emitter": "Chamber Vent",
     "wind_vent": "Wind Vent", "ambush_trigger": "Ambush Tile", "wing_core": "Wing Core", "puzzle_controller": "Puzzle Mechanism",
-    "sovereign_altar": "Sovereign Altar",
+    "sovereign_altar": "Sovereign Altar", "molten_grate": "Molten Grate", "steam_vent": "Steam Vent",
 }
 for n in BLOCKS:
     wj(os.path.join(A, "items", n + ".json"), {"model": {"type": "minecraft:model", "model": f"{NS}:block/{n}"}})
 
 # ---------------------------------------------------------------------------------------------- lang
-lang = {"itemGroup.trialsreforged": "Trials Reforged", "item.trialsreforged.trial_compass": "Trial Compass", "entity.trialsreforged.trial_sovereign": "The Trial Sovereign"}
+lang = {"itemGroup.trialsreforged": "Trials Reforged", "item.trialsreforged.trial_compass": "Resonance Compass",
+        "item.trialsreforged.trial_map": "Trial Map", "entity.trialsreforged.trial_sovereign": "The Trial Sovereign",
+        "entity.trialsreforged.clockwork_drone": "Clockwork Drone"}
 for n, v in BLOCKS.items():
     lang[f"block.{NS}.{n}"] = v
 ADV = {
@@ -133,15 +150,20 @@ for k, (t, d) in ADV.items():
     lang[f"advancements.{NS}.{k}.description"] = d
 SUB = {
     "entity.trial_sovereign.awaken": "Trial Sovereign awakens", "entity.trial_sovereign.ambient": "Trial Sovereign hums",
-    "entity.trial_sovereign.hurt": "Trial Sovereign hurts", "entity.trial_sovereign.clank": "Sovereign armor deflects",
-    "entity.trial_sovereign.death": "Trial Sovereign falls", "entity.trial_sovereign.slam_tell": "Sovereign raises its fists",
-    "entity.trial_sovereign.slam": "Sovereign slams", "entity.trial_sovereign.volley_tell": "Sovereign gathers wind",
-    "entity.trial_sovereign.gust": "Gust fired", "entity.trial_sovereign.summon": "Sovereign calls breezes",
-    "entity.trial_sovereign.vortex_tell": "Vortex building", "entity.trial_sovereign.vortex_burst": "Wind bursts",
+    "entity.trial_sovereign.hurt": "Trial Sovereign's weak point hit", "entity.trial_sovereign.clank": "Sovereign armor deflects",
+    "entity.trial_sovereign.death": "Trial Sovereign falls", "entity.trial_sovereign.slam_tell": "Piston hammer rises",
+    "entity.trial_sovereign.slam": "Piston hammer slams", "entity.trial_sovereign.volley_tell": "Wind cannon spins up",
+    "entity.trial_sovereign.gust": "Wind cannon fires", "entity.trial_sovereign.summon": "Sovereign launches drones",
+    "entity.trial_sovereign.vortex_tell": "Steam vortex building", "entity.trial_sovereign.vortex_burst": "Steam bursts",
     "entity.trial_sovereign.rods_tell": "Lightning rods charge", "entity.trial_sovereign.zap": "Lightning strikes",
-    "entity.trial_sovereign.stun": "Sovereign stunned", "entity.trial_sovereign.phase": "Sovereign seals its armor",
-    "entity.trial_sovereign.enrage": "Sovereign roars", "entity.trial_sovereign.smash_tell": "Sovereign leaps",
-    "entity.trial_sovereign.smash": "Ground smash", "entity.trial_sovereign.collapse": "Floor collapses", "entity.trial_sovereign.steam": "Sovereign vents steam",
+    "entity.trial_sovereign.stun": "Sovereign overheats", "entity.trial_sovereign.phase": "Armor plates blow off",
+    "entity.trial_sovereign.enrage": "Sovereign goes into overdrive", "entity.trial_sovereign.smash_tell": "Sovereign leaps",
+    "entity.trial_sovereign.smash": "Ground smash", "entity.trial_sovereign.collapse": "Floor turns molten", "entity.trial_sovereign.steam": "Steam hisses",
+    "entity.trial_sovereign.step": "Heavy metal footsteps", "entity.trial_sovereign.roar": "Gears grind in a roar",
+    "entity.trial_sovereign.vent": "Vents blow open", "entity.trial_sovereign.rush_tell": "Sovereign lowers its shoulder",
+    "entity.trial_sovereign.rush": "Sovereign charges",
+    "entity.clockwork_drone.buzz": "Drone whirs", "entity.clockwork_drone.charge": "Drone winds up", "entity.clockwork_drone.death": "Drone breaks apart",
+    "block.steam_vent.hiss": "Steam vent hisses", "item.resonance_compass.tick": "Compass ticks",
     "block.chamber.ambient": "Chamber hums", "block.wing_core.wave_start": "Wave begins", "block.wing_core.wave_clear": "Wave cleared",
     "block.wing_core.wing_clear": "Wing cleared", "block.puzzle.solved": "Puzzle solved", "block.puzzle.wrong": "Mechanism resets",
     "block.puzzle.click": "Mechanism clicks", "block.trial_gate.move": "Gate grinds", "block.brittle_tuff.crumble": "Floor crumbles",

@@ -56,6 +56,11 @@ public final class ModBlocks {
     public static final Block SOVEREIGN_ALTAR = reg("sovereign_altar", SovereignAltarBlock::new,
             unbreakable(SoundType.HEAVY_CORE, MapColor.COLOR_CYAN).lightLevel(s -> 15).noOcclusion());
 
+    public static final Block MOLTEN_GRATE = reg("molten_grate", com.trialsreforged.block.MoltenGrateBlock::new,
+            unbreakable(SoundType.COPPER_GRATE, MapColor.COLOR_ORANGE).lightLevel(s -> 12).emissiveRendering((s, l, p) -> true));
+    public static final Block STEAM_VENT = reg("steam_vent", com.trialsreforged.block.SteamVentBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).sound(SoundType.COPPER).strength(3.0f, 6.0f).lightLevel(s -> 5).noLootTable());
+
     private static Block reg(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties props) {
         Identifier id = TrialsReforged.id(name);
         Block block = factory.apply(props.setId(ResourceKey.create(Registries.BLOCK, id)));

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "functions": [
+            {
+              "function": "minecraft:exploration_map",
+              "destination": "trialsreforged:reforged_trial_chambers",
+              "decoration": "minecraft:trial_chambers",
+              "zoom": 1,
+              "search_radius": 8,
+              "skip_existing_chunks": true
+            },
+            {
+              "function": "minecraft:set_name",
+              "target": "item_name",
+              "name": {
+                "translate": "item.trialsreforged.trial_map"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

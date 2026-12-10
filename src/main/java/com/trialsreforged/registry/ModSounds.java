@@ -32,7 +32,21 @@ public final class ModSounds {
     public static final SoundEvent SOVEREIGN_SMASH = reg("entity.trial_sovereign.smash");
     public static final SoundEvent SOVEREIGN_STEAM = reg("entity.trial_sovereign.steam");
     public static final SoundEvent SOVEREIGN_COLLAPSE = reg("entity.trial_sovereign.collapse");
+    public static final SoundEvent SOVEREIGN_STEP = reg("entity.trial_sovereign.step");
+    public static final SoundEvent SOVEREIGN_ROAR = reg("entity.trial_sovereign.roar");
+    public static final SoundEvent SOVEREIGN_VENT = reg("entity.trial_sovereign.vent");
+    public static final SoundEvent SOVEREIGN_RUSH_TELL = reg("entity.trial_sovereign.rush_tell");
+    public static final SoundEvent SOVEREIGN_RUSH = reg("entity.trial_sovereign.rush");
     public static final SoundEvent MUSIC_SOVEREIGN = reg("music.trial_sovereign");
+
+    // Clockwork Drone
+    public static final SoundEvent DRONE_BUZZ = reg("entity.clockwork_drone.buzz");
+    public static final SoundEvent DRONE_CHARGE = reg("entity.clockwork_drone.charge");
+    public static final SoundEvent DRONE_DEATH = reg("entity.clockwork_drone.death");
+
+    // Finding chambers
+    public static final SoundEvent STEAM_VENT_HISS = reg("block.steam_vent.hiss");
+    public static final SoundEvent COMPASS_TICK = reg("item.resonance_compass.tick");
 
     // Chamber
     public static final SoundEvent CHAMBER_AMBIENT = reg("block.chamber.ambient");

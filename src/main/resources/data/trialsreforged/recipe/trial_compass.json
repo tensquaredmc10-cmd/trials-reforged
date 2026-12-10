@@ -2,13 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "TCT",
-    "CMC",
-    "TCT"
+    "CRC",
+    "IMI",
+    "CRC"
   ],
   "key": {
-    "T": "minecraft:tuff",
-    "C": "minecraft:copper_ingot",
+    "C": "minecraft:copper_block",
+    "R": "minecraft:redstone_block",
+    "I": "minecraft:iron_block",
     "M": "minecraft:compass"
   },
   "result": {

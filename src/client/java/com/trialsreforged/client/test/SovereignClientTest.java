@@ -31,28 +31,53 @@ public class SovereignClientTest implements FabricClientGameTest {
             s.runCommand("execute as @p at @s run fill ~-8 ~ ~2 ~8 ~10 ~16 minecraft:air");
             s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 25");
             String[] blocks = {"wing_core", "sovereign_altar", "trial_gate", "wind_vent", "brittle_tuff", "cracked_tuff_bricks",
-                    "warded_tuff_bricks", "sovereign_seal", "ambient_emitter", "ambush_trigger"};
+                    "warded_tuff_bricks", "sovereign_seal", "ambient_emitter", "ambush_trigger", "steam_vent", "molten_grate"};
             for (int i = 0; i < blocks.length; i++)
-                s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~4 trialsreforged:" + blocks[i]);
+                s.runCommand("execute as @p at @s run setblock ~" + (i - 6) + " ~ ~4 trialsreforged:" + blocks[i]);
             ctx.runOnClient(mc -> mc.options.hideGui = true);
             s.runCommand("execute as @p at @s run tp @s ~-0.5 ~2.2 ~-1 0 30");
             ctx.waitTicks(40);
             ctx.takeScreenshot("blocks");
             s.runCommand("execute as @p at @s run tp @s ~0.5 ~-2.2 ~1 0 25");
             for (int i = 0; i < blocks.length; i++)
-                s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~5 minecraft:air");
+                s.runCommand("execute as @p at @s run setblock ~" + (i - 6) + " ~ ~4 minecraft:air");
             s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -12");
-            s.runCommand("execute as @p at @s run summon trialsreforged:trial_sovereign ~ ~ ~10 {Rotation:[180f,0f]}");
+            s.runCommand("execute as @p at @s run summon trialsreforged:trial_sovereign ~ ~ ~10 {Rotation:[180f,0f],NoAI:1b}");
             ctx.waitTicks(30);
             ctx.takeScreenshot("sovereign_awaken");
             ctx.waitTicks(80);
             ctx.takeScreenshot("sovereign_idle");
-            s.runCommand("execute as @p at @s run tp @s ~-6 ~ ~2 -35 -10");
-            ctx.waitTicks(20);
-            ctx.takeScreenshot("sovereign_side");
             s.runCommand("execute as @p at @s run tp @s ~3 ~ ~5 0 -15");
             ctx.waitTicks(20);
             ctx.takeScreenshot("sovereign_close");
+            s.runCommand("execute as @p at @s run tp @s ~-9 ~ ~2 -55 -12");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("sovereign_side");
+            s.runCommand("execute as @p at @s run tp @s ~6 ~ ~13 180 -12");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("sovereign_back");
+            s.runCommand("execute as @p at @s run tp @s ~0 ~ ~-13 0 -12");
+            s.runCommand("trialsreforged sovereign stun");
+            ctx.waitTicks(30);
+            ctx.takeScreenshot("sovereign_stunned");
+            s.runCommand("trialsreforged sovereign phase2");
+            ctx.waitTicks(30);
+            ctx.takeScreenshot("sovereign_plates_blow");
+            s.runCommand("trialsreforged sovereign vent");
+            ctx.waitTicks(30);
+            ctx.takeScreenshot("sovereign_phase2");
+            s.runCommand("trialsreforged sovereign phase3");
+            ctx.runOnClient(mc -> mc.options.hideGui = false);
+            ctx.waitTicks(60);
+            ctx.takeScreenshot("sovereign_phase3_hud");
+            ctx.runOnClient(mc -> mc.options.hideGui = true);
+            s.runCommand("execute as @p at @s run summon trialsreforged:clockwork_drone ~1 ~2 ~4 {Rotation:[180f,0f],NoAI:1b}");
+            s.runCommand("execute as @p at @s run summon trialsreforged:clockwork_drone ~-1.5 ~2.5 ~5 {Rotation:[160f,0f],NoAI:1b}");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("drones");
+            s.runCommand("kill @e[type=trialsreforged:trial_sovereign]");
+            ctx.waitTicks(50);
+            ctx.takeScreenshot("sovereign_death");
         }
         // A normal world: hold a Trial Compass, then photograph a real Reforged chamber.
         try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false)

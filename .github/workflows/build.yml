@@ -56,7 +56,7 @@ jobs:
           for attempt in 1 2 3; do
             rm -rf build/clientgametest/screenshots
             timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientgametest ${{ steps.v.outputs.args }} > client.log 2>&1 || true
-            ls build/clientgametest/screenshots/*sovereign_close* >/dev/null 2>&1 && break
+            ls build/clientgametest/screenshots/*sovereign_death* >/dev/null 2>&1 && break
             echo "client test attempt $attempt did not finish"
           done
           ls build/clientgametest/screenshots || true

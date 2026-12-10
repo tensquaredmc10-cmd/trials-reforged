@@ -30,6 +30,18 @@ public final class Chambers {
         return OptionalLong.of(start.getChunkPos().toLong());
     }
 
+    /** The structure start of the chamber at this position, or null. */
+    public static StructureStart startAt(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return null;
+        StructureStart start = level.structureManager().getStructureWithPieceAt(pos, TAG);
+        return start == null || !start.isValid() ? null : start;
+    }
+
+    /** True when the position is inside the chamber's first piece: the atrium. */
+    public static boolean inAtrium(StructureStart start, BlockPos pos) {
+        return !start.getPieces().isEmpty() && start.getPieces().get(0).getBoundingBox().isInside(pos);
+    }
+
     /** Is ominous mode unlocked at this position? True outside chambers (vanilla rules apply there). */
     public static boolean ominousUnlocked(ServerLevel level, BlockPos pos) {
         if (!TRConfig.get().rules.ominousNeedsBoss) return true;

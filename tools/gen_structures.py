@@ -177,6 +177,12 @@ def chest(t, x, y, z, table, facing="north"):
           {"id": "minecraft:chest", "LootTable": f"minecraft:chests/trial_chambers/{table}", "LootTableSeed": rng.randrange(1 << 31)})
 
 
+def barrel(t, x, y, z):
+    """Secret barrel: holds a Trial Map to the next unexplored chamber (data/trialsreforged/loot_table/chests/secret_barrel.json)."""
+    t.set(x, y, z, "barrel[facing=up,open=false]",
+          {"id": "minecraft:barrel", "LootTable": f"{NS}:chests/secret_barrel", "LootTableSeed": rng.randrange(1 << 31)})
+
+
 def vault(t, x, y, z, facing, ominous=False):
     cfg = {"loot_table": "minecraft:chests/trial_chambers/reward_ominous" if ominous else "minecraft:chests/trial_chambers/reward",
            "key_item": {"id": "minecraft:ominous_trial_key" if ominous else "minecraft:trial_key", "count": 1}}
@@ -668,18 +674,21 @@ def side_piece(wing, kind):
         puzzle(t, 4, 0, 11, "SECRET_ROOM", radius=4)
         vault(t, 4, 1, 14, "north")
         chest(t, 2, 1, 14, "supply")
+        barrel(t, 6, 1, 14)
     elif kind == "secret_wind":
         t.fill(1, 1, room_wall_z, 7, 6, room_wall_z, WARDED)
         t.fill(3, 1, room_wall_z, 5, 3, room_wall_z, gate("lock"))
         t.set(4, 4, 1, "target[power=0]")                  # a lone target high in the passage ceiling
         puzzle(t, 4, 0, 5, "SECRET_TARGET", radius=6)
         vault(t, 3, 1, 14, "north"); vault(t, 5, 1, 14, "north", ominous=True)
+        barrel(t, 7, 1, 14)
     elif kind == "secret_lever":
         t.fill(1, 1, room_wall_z, 7, 6, room_wall_z, WARDED)
         t.fill(3, 1, room_wall_z, 5, 3, room_wall_z, gate("lock"))
         t.set(5, 3, 3, "lever[face=wall,facing=west,powered=false]")  # tucked high on the passage wall
         puzzle(t, 4, 0, 4, "SECRET_LEVER", radius=6)
         vault(t, 4, 1, 14, "north")
+        barrel(t, 6, 1, 14)
     elif kind == "secret_bulb":
         t.fill(1, 1, room_wall_z, 7, 6, room_wall_z, WARDED)
         t.fill(3, 1, room_wall_z, 5, 3, room_wall_z, gate("lock"))
@@ -690,6 +699,7 @@ def side_piece(wing, kind):
         t.fill(3, 4, 1, 5, 6, 6, p["wall"])
         puzzle(t, 4, 0, 3, "BULB_CODE", radius=4, secret=True)
         vault(t, 4, 1, 14, "north", ominous=True)
+        barrel(t, 2, 1, 14)
     return t
 
 
@@ -894,11 +904,13 @@ def structure_json(base, size_depth=20, distance=116):
             "biomes": "#minecraft:has_structure/trial_chambers",
             "step": "underground_structures",
             "spawn_overrides": {},
-            "terrain_adaptation": "encapsulate",
+            # "beard_thin" instead of vanilla's "encapsulate": the chamber isn't wrapped in a stone shell, so caves run right
+            # up against its walls and miners stumble into it. The walls themselves are solid, so caves never flood it.
+            "terrain_adaptation": "beard_thin",
             "start_pool": f"{NS}:atrium",
             "size": size_depth,
             "start_height": {"absolute": -30},
-            "max_distance_from_center": distance,  # 116 is the most allowed with "encapsulate" (128 incl. its 12-block margin)
+            "max_distance_from_center": distance,
             "use_expansion_hack": False,
         }, f, indent=2)
 
@@ -954,13 +966,13 @@ def main():
 
     spawner_configs(DATA, with_keys=False)
     structure_json(DATA)
-    structure_set(DATA, 48, 20)  # "rare" (default). Vanilla is 34 / 12.
+    structure_set(DATA, 120, 48)  # "rare" (default): roughly 2000 blocks apart. Vanilla is 34 / 12.
     # Explorer maps from cartographers point at the Reforged chambers
     write_json("minecraft/tags/worldgen/structure/on_trial_chambers_maps.json", {"replace": True, "values": [f"{NS}:reforged_trial_chambers"]})
 
     # ---- config-selected built-in packs ----
     rp = os.path.join(ROOT, "resourcepacks")
-    for name, (sp, sep) in {"rarity_common": (34, 12), "rarity_very_rare": (72, 32)}.items():
+    for name, (sp, sep) in {"rarity_common": (34, 12), "rarity_very_rare": (180, 72)}.items():
         d = os.path.join(rp, name)
         pack_meta(d, f"Trials Reforged: {name.replace('_', ' ')}")
         structure_set(os.path.join(d, "data"), sp, sep)

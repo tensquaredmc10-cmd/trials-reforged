@@ -94,6 +94,11 @@ public final class TRUtil {
         return null;
     }
 
+    /** The registry path of an entity's type, e.g. "wind_charge". */
+    public static String entityPath(Entity e) {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+    }
+
     public static AABB box(BlockPos center, double r) {
         return new AABB(center).inflate(r);
     }

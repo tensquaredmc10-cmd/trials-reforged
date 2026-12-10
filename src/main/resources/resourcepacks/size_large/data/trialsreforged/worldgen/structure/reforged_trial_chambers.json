@@ -3,7 +3,7 @@
   "biomes": "#minecraft:has_structure/trial_chambers",
   "step": "underground_structures",
   "spawn_overrides": {},
-  "terrain_adaptation": "encapsulate",
+  "terrain_adaptation": "beard_thin",
   "start_pool": "trialsreforged:atrium",
   "size": 20,
   "start_height": {

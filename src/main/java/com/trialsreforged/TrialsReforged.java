@@ -28,7 +28,7 @@ public final class TrialsReforged implements ModInitializer {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    /** True when Untraceable SMP is installed. Only used for log output; nothing of it is touched. */
+    /** True when Untraceable SMP is installed. Used for log output and the optional announcement hooks; nothing of it is touched. */
     public static boolean untraceablePresent() {
         return FabricLoader.getInstance().isModLoaded("fracture");
     }
@@ -43,6 +43,7 @@ public final class TrialsReforged implements ModInitializer {
         ModItems.init();
         ChamberRules.init();
         TRCommands.init();
+        com.trialsreforged.finding.ChamberFinder.init();
         registerConfigPacks();
         com.trialsreforged.debug.SelfTest.init();
         LOG.info("Trials Reforged loaded (structure size: {}, rarity: {}){}", TRConfig.get().structureSize, TRConfig.get().spawnRarity,

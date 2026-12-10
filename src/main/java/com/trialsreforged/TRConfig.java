@@ -14,15 +14,35 @@ public final class TRConfig {
     // ---- Structure (applied through built-in data packs; takes effect for newly generated chunks) ----
     /** "huge" (default, jigsaw depth 20 / 128 blocks), "large" or "normal" (close to vanilla). */
     public String structureSize = "huge";
-    /** "common" (vanilla spacing), "rare" (default) or "very_rare". */
+    /** "common" (vanilla spacing, ~550 blocks apart), "rare" (default, ~2000 blocks apart) or "very_rare" (~3000). */
     public String spawnRarity = "rare";
 
+    // ---- Finding chambers (no villagers needed) ----
+    /** Copper-pipe ruins with a steam plume on the surface above each chamber, with a ladder shaft down to its atrium. */
+    public boolean steamVents = true;
+    /** Standing on a steam vent scalds a little. */
+    public boolean steamVentScald = true;
+    /** The Resonance Compass can be crafted and points to the nearest unexplored chamber. */
+    public boolean resonanceCompass = true;
+    /** Trial Maps can turn up in mineshaft, dungeon, ruined portal, shipwreck and buried treasure chests. */
+    public boolean trialMaps = true;
+    /** Chance of a Trial Map in each of those chests (0.10 = 10%). */
+    public double trialMapChance = 0.10;
+
+    // ---- Client ----
+    /** The Sovereign's stomps and slams shake your camera. */
+    public boolean screenShake = true;
+
+    // ---- Untraceable SMP ----
+    /** When Untraceable SMP is installed: server-wide announcements for chamber discoveries and Sovereign kills. */
+    public boolean untraceableHooks = true;
+
     // ---- Trial Sovereign ----
-    /** Multiplies the boss's base health (1200, tuned for one player in good gear). */
+    /** Multiplies the boss's base health (600, tuned for one player in full netherite: about 5-10 minutes). */
     public double bossHealthMultiplier = 1.0;
     public double bossDamageMultiplier = 1.0;
-    /** Extra boss health per additional player in the arena, as a fraction of base (0.6 = +60% each). */
-    public double bossHealthPerExtraPlayer = 0.6;
+    /** Extra boss health per additional player in the arena, as a fraction of base (0.5 = +50% each). */
+    public double bossHealthPerExtraPlayer = 0.5;
     /** The most one hit can take off the boss, as a fraction of its max health. Stops one-shot cheese (e.g. huge mace drops). */
     public double bossMaxDamagePerHit = 0.06;
     /** Ticks with nobody near the arena before the boss leaves and resets to full health. */
@@ -30,10 +50,10 @@ public final class TRConfig {
 
     // ---- Wings ----
     public int wavesPerWing = 3;
-    /** Minutes before a cleared wing can run its waves again (for more keys). */
-    public int wingCooldownMinutes = 15;
-    /** Extra mobs per wave for every player beyond the first. */
-    public int extraMobsPerPlayer = 2;
+    /** Minutes before a cleared wing can run its waves again (for another key). 30 matches a vanilla trial spawner. */
+    public int wingCooldownMinutes = 30;
+    /** Extra mobs per wave for every player beyond the first. 1 matches vanilla trial spawner scaling. */
+    public int extraMobsPerPlayer = 1;
 
     // ---- Individual rule changes ----
     public Rules rules = new Rules();
@@ -96,5 +116,6 @@ public final class TRConfig {
         wavesPerWing = Math.max(1, Math.min(10, wavesPerWing));
         wingCooldownMinutes = Math.max(0, wingCooldownMinutes);
         extraMobsPerPlayer = Math.max(0, extraMobsPerPlayer);
+        trialMapChance = Math.max(0, Math.min(1, trialMapChance));
     }
 }

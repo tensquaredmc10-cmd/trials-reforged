@@ -23,16 +23,24 @@ public final class ChamberData extends SavedData {
         public boolean bossDefeated;
         public int wingsCleared;
         public Optional<BlockPos> altar = Optional.empty();
+        /** Someone has stood in its atrium: the Resonance Compass and Trial Maps skip it from now on. */
+        public boolean explored;
+        /** Its surface steam vent ruin has been built. */
+        public boolean ventBuilt;
 
         static final Codec<Chamber> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("boss_defeated", false).forGetter(c -> c.bossDefeated),
                 Codec.INT.optionalFieldOf("wings_cleared", 0).forGetter(c -> c.wingsCleared),
-                BlockPos.CODEC.optionalFieldOf("altar").forGetter(c -> c.altar)
-        ).apply(i, (b, w, a) -> {
+                BlockPos.CODEC.optionalFieldOf("altar").forGetter(c -> c.altar),
+                Codec.BOOL.optionalFieldOf("explored", false).forGetter(c -> c.explored),
+                Codec.BOOL.optionalFieldOf("vent_built", false).forGetter(c -> c.ventBuilt)
+        ).apply(i, (b, w, a, e, v) -> {
             Chamber c = new Chamber();
             c.bossDefeated = b;
             c.wingsCleared = w;
             c.altar = a;
+            c.explored = e;
+            c.ventBuilt = v;
             return c;
         }));
 
@@ -89,6 +97,30 @@ public final class ChamberData extends SavedData {
 
     public void defeatBoss(long id) {
         chamber(id).bossDefeated = true;
+        setDirty();
+    }
+
+    /** Read-only lookup that doesn't create an entry. */
+    public boolean isExplored(long id) {
+        Chamber c = chambers.get(Long.toString(id));
+        return c != null && c.explored;
+    }
+
+    public void markExplored(long id) {
+        Chamber c = chamber(id);
+        if (!c.explored) {
+            c.explored = true;
+            setDirty();
+        }
+    }
+
+    public boolean ventBuilt(long id) {
+        Chamber c = chambers.get(Long.toString(id));
+        return c != null && c.ventBuilt;
+    }
+
+    public void markVentBuilt(long id) {
+        chamber(id).ventBuilt = true;
         setDirty();
     }
 

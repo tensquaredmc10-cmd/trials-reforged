@@ -55,6 +55,7 @@ public final class SelfTest {
             if (found != null) {
                 ox = found.getFirst().getX();
                 oz = found.getFirst().getZ();
+                chamberId = new net.minecraft.world.level.ChunkPos(found.getFirst()).toLong();
                 out.append("located chamber at ").append(ox).append(", ").append(oz).append('\n');
                 var chunk = level.getChunk(ox >> 4, oz >> 4);
                 var start = chunk.getStartForStructure(holder.value());
@@ -130,7 +131,19 @@ public final class SelfTest {
         }
     }
 
+    private static long chamberId = Long.MIN_VALUE;
+
     private static void tickTest(MinecraftServer server) {
+        if (tick == 240 && chamberId != Long.MIN_VALUE) {
+            ServerLevel level = server.overworld();
+            boolean vent = com.trialsreforged.chamber.ChamberData.get(level).ventBuilt(chamberId);
+            out.append("steam vent ruin built: ").append(vent).append('\n');
+            var bosses = level.getEntitiesOfClass(TrialSovereign.class, new net.minecraft.world.phys.AABB(BlockPos.ZERO).inflate(30_000_000));
+            for (TrialSovereign b : bosses)
+                out.append("boss state=").append(b.animState()).append(" phase=").append(b.phase()).append(" hp=").append(b.getHealth()).append('/').append(b.getMaxHealth()).append('\n');
+            var compass = com.trialsreforged.finding.ChamberFinder.nearestUnexplored(level, BlockPos.ZERO);
+            out.append("compass from 0,0 -> ").append(compass.map(BlockPos::toString).orElse("nothing")).append('\n');
+        }
         if (++tick == 260) {
             out.append("ticked 260 server ticks with the boss loaded\n");
             out.append(failed ? "RESULT=FAIL\n" : "RESULT=OK\n");

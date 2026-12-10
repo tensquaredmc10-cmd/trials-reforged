@@ -155,6 +155,21 @@ save(E + "smash", mix(boom(1.6, 120, 25) * 2.2, metal_hit(1.0, (160, 250, 400), 
 save(E + "steam", mix(hp(noise(1.4), 2500) * np.exp(-2.2 * t(1.4)) * np.minimum(1, t(1.4) * 30), LP(noise(1.4), 600) * 0.3 * np.exp(-3 * t(1.4)), metal_hit(0.3, (1800, 2600), 20) * 0.3))
 save(E + "collapse", mix(*[delay(LP(noise(0.4), 500) * np.exp(-8 * t(0.4)), i * 0.11 + rng.random() * 0.05) for i in range(18)], boom(2.5, 60, 30)))
 
+# new for the war mech
+save(E + "step", mix(boom(0.7, 70, 30) * 1.6, metal_hit(0.5, (180, 290, 470), 7) * 0.6, LP(noise(0.3), 700) * np.exp(-14 * t(0.3)) * 0.5))
+save(E + "roar", mix(LP(sweep(90, 55, 2.4, "saw") * (1 + 0.6 * np.sin(2 * np.pi * 13 * t(2.4))), 1100) * 1.1,
+                     *[delay(metal_hit(0.25, (900 + 140 * i, 1500 + 90 * i), 14) * 0.35, i * 0.09) for i in range(20)],
+                     hp(noise(2.4), 2500) * 0.35 * np.exp(-1.2 * t(2.4)), boom(2.0, 60, 30)))
+save(E + "vent", mix(hp(noise(1.2), 2000) * np.minimum(1, t(1.2) * 40) * np.exp(-1.8 * t(1.2)) * 1.3, metal_hit(0.4, (520, 830), 9) * 0.5))
+save(E + "rush_tell", mix(sweep(60, 140, 0.9, "saw") * 0.5 * np.linspace(0.2, 1, int(0.9 * SR)), hp(noise(0.9), 2200) * 0.6 * np.linspace(0, 1, int(0.9 * SR))))
+save(E + "rush", mix(*[delay(boom(0.35, 90, 40), i * 0.16) for i in range(6)], hp(noise(1.1), 1800) * 0.5 * np.exp(-1.5 * t(1.1))))
+D = "entity/clockwork_drone/"
+save(D + "buzz", mix(LP(sweep(310, 330, 0.8, "square"), 1800) * 0.25 * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * t(0.8))), metal_hit(0.2, (2400, 3100), 25) * 0.2))
+save(D + "charge", mix(sweep(300, 1200, 0.6, "square") * 0.18, metal_hit(0.3, (1800, 2700), 12) * 0.3))
+save(D + "death", mix(*[delay(metal_hit(0.3, (1400 + 200 * i, 2300), 16) * 0.5, i * 0.05) for i in range(6)], LP(noise(0.5), 1500) * np.exp(-8 * t(0.5))))
+save("block/steam_vent/hiss", mix(hp(noise(2.0), 2600) * np.minimum(1, t(2.0) * 8) * np.exp(-0.9 * t(2.0)), LP(noise(2.0), 400) * 0.25))
+save("item/resonance_compass/tick", mix(metal_hit(0.12, (2600, 3900), 40), np.sin(2 * np.pi * 1320 * t(0.12)) * np.exp(-40 * t(0.12)) * 0.4))
+
 # ============================================================================== chamber
 B = "block/"
 save(B + "chamber/ambient", mix(LP(sweep(48, 50, 4.0), 200) * 0.7, wind(4.0, 300, 0.9) * 0.6, delay(metal_hit(1.0, (620, 990), 3) * 0.15, 2.2)))
