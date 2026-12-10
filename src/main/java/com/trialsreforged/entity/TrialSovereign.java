@@ -90,7 +90,7 @@ public class TrialSovereign extends Monster implements GeoEntity {
     private static final double ARENA_RADIUS = 19;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
-    private final ServerBossEvent bossEvent = new ServerBossEvent(Component.literal("The Trial Sovereign").withStyle(ChatFormatting.GOLD),
+    private final ServerBossEvent bossEvent = new ServerBossEvent(Component.literal("The Trial Sovereign").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
             BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
 
     // ---- persistent ----
@@ -178,6 +178,51 @@ public class TrialSovereign extends Monster implements GeoEntity {
         return geoCache;
     }
 
+    // ================================================================== killing aura (client-side particles, no server cost)
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide() && !isDeadOrDying()) clientAura();
+    }
+
+    private void clientAura() {
+        Level l = level();
+        int p = phase();
+        double yaw = Math.toRadians(yBodyRot);
+        // black storm smoke pouring off the vortex
+        for (int i = 0; i < (p == 3 ? 4 : 2); i++) {
+            double a = random.nextDouble() * Math.PI * 2, r = 0.4 + random.nextDouble() * 1.1;
+            l.addParticle(ParticleTypes.LARGE_SMOKE, getX() + Math.cos(a) * r, getY() + random.nextDouble() * 1.8, getZ() + Math.sin(a) * r,
+                    Math.cos(a + 1.6) * 0.06, 0.02, Math.sin(a + 1.6) * 0.06);
+        }
+        // embers rising off the cracked armor
+        if (random.nextInt(p == 3 ? 1 : 3) == 0)
+            l.addParticle(random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.SMALL_FLAME,
+                    getX() + random.nextGaussian() * 0.9, getY() + 2.2 + random.nextDouble() * 2.4, getZ() + random.nextGaussian() * 0.9, 0, 0.03, 0);
+        // the eyes smoulder
+        if (tickCount % 3 == 0) {
+            double fx = -Math.sin(yaw) * 0.55, fz = Math.cos(yaw) * 0.55;
+            double sx = Math.cos(yaw) * 0.2, sz = Math.sin(yaw) * 0.2;
+            for (int side = -1; side <= 1; side += 2)
+                l.addParticle(ParticleTypes.SMALL_FLAME, getX() + fx + sx * side, getY() + 4.7, getZ() + fz + sz * side, 0, 0.01, 0);
+        }
+        // a slow ring of omen sigils on the ground around it
+        if (tickCount % 4 == 0) {
+            double a = tickCount * 0.15;
+            for (int k = 0; k < 3; k++) {
+                double b = a + k * Math.PI * 2 / 3;
+                l.addParticle(ParticleTypes.TRIAL_OMEN, getX() + Math.cos(b) * 3.2, getY() + 0.1, getZ() + Math.sin(b) * 3.2, 0, 0.01, 0);
+            }
+        }
+    }
+
+    /** Darkness pulse: the light dies around you when it wakes and when it enrages. */
+    private void darknessPulse(ServerLevel level, int ticks) {
+        for (ServerPlayer p : TRUtil.playersNear(level, position(), 32))
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, ticks, 0, false, false));
+    }
+
     // ================================================================== server AI
 
     @Override
@@ -194,7 +239,10 @@ public class TrialSovereign extends Monster implements GeoEntity {
         hover();
 
         switch (animState()) {
-            case AWAKEN -> { if (stateTicks >= 60) toIdle(40); }
+            case AWAKEN -> {
+                if (stateTicks == 1) darknessPulse(level, 80);
+                if (stateTicks >= 60) toIdle(40);
+            }
             case IDLE -> tickIdle(level);
             case SLAM_TELL -> {
                 if (stateTicks % 4 == 0) particlesRing(level, 4.5, ParticleTypes.CRIT, 24);
@@ -653,6 +701,7 @@ public class TrialSovereign extends Monster implements GeoEntity {
             entityData.set(PHASE, 3);
             gusts.clear();
             setState(ENRAGE);
+            darknessPulse(level, 100);
             level.playSound(null, blockPosition(), ModSounds.SOVEREIGN_ENRAGE, SoundSource.HOSTILE, 4f, 1f);
             TRUtil.tell(level, position(), 48, Component.literal("The Sovereign is ENRAGED! The wind closes in.").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
         }

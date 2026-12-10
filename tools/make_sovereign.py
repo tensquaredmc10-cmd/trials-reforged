@@ -30,7 +30,10 @@ TEX = 256
 rnd = random.Random(7)
 
 # ----------------------------------------------------------------------------------------------- model (geo space, px)
-# Bone: name, parent, pivot. Cube: bone, origin (min corner), size, material, rotation (optional). Front of the model is -z.
+# Bone: name, parent, pivot, rest rotation. Cube: bone, origin (min corner), size, material, rotation. Front of the model is -z.
+# Design: a hunched executioner in blackened copper plate, riding a black storm. Ember-red eyes, a molten core and
+# glowing cracks; a skull-like helm with fangs and swept-back horns, spikes everywhere, claws and forearm blades,
+# and a tattered cape.
 BONES = []
 CUBES = []
 
@@ -50,93 +53,103 @@ def centred(b, cx, y, cz, w, h, d, mat, **kw):
 
 bone("root", None, [0, 0, 0])
 
-# --- the wind vortex it rides: a tapering funnel core and four counter-spinning blade rings
+# --- the black storm it rides
 bone("vortex_core", "root", [0, 0, 0])
 for y, w, h in ((0, 4, 7), (7, 6, 8), (15, 8, 9), (24, 10, 8)):
-    centred("vortex_core", 0, y, 0, w, h, w, "windcore")
+    centred("vortex_core", 0, y, 0, w, h, w, "stormcore")
 for i, (y, r) in enumerate([(2, 5), (9, 8), (17, 11), (25, 15)]):
-    # axis-aligned square ring with open corners (no cube rotations, so it looks the same in every renderer);
-    # each ring spins on its own bone, which reads as swirling wind
     name = f"vortex_{i}"
     bone(name, "root", [0, y, 0])
     L = 2 * r - 4
-    cube(name, [-r + 2, y, -r], [L, 2, 2], "wind")            # north bar
-    cube(name, [-r + 2, y + 1, r - 2], [L, 2, 2], "wind")     # south bar (slightly higher: a spiral step)
-    cube(name, [-r, y + 2, -r + 2], [2, 2, L], "wind")        # west bar
-    cube(name, [r - 2, y + 3, -r + 2], [2, 2, L], "wind")     # east bar
-    for sx, sz in ((1, 1), (-1, -1)):                          # streamers flicking off two corners
-        cube(name, [sx * (r - 1) - 1, y + 4, sz * (r - 1) - 1], [2, 1, 2], "windcore")
+    cube(name, [-r + 2, y, -r], [L, 2, 2], "storm")
+    cube(name, [-r + 2, y + 1, r - 2], [L, 2, 2], "storm")
+    cube(name, [-r, y + 2, -r + 2], [2, 2, L], "storm")
+    cube(name, [r - 2, y + 3, -r + 2], [2, 2, L], "storm")
+    for sx, sz in ((1, 1), (-1, -1)):
+        cube(name, [sx * (r - 1) - 1, y + 4, sz * (r - 1) - 1], [2, 1, 2], "ember")   # embers caught in the storm
 
-# --- body (pivot at the waist so the whole upper body can lean)
-bone("body", "root", [0, 32, 0])
-centred("body", 0, 28, -7, 16, 8, 2, "plate", rotation=[-12, 0, 0], pivot=[0, 36, -7])   # hip faulds
-centred("body", 0, 28, 7, 14, 8, 2, "plate", rotation=[12, 0, 0], pivot=[0, 36, 7])
+# --- body: hunched forward at rest
+bone("body", "root", [0, 32, 0], rotation=[14, 0, 0])
+centred("body", 0, 27, -7, 16, 9, 2, "armor", rotation=[-12, 0, 0], pivot=[0, 36, -7])   # faulds
+centred("body", 0, 27, 7, 14, 9, 2, "armor", rotation=[12, 0, 0], pivot=[0, 36, 7])
 for sx in (-1, 1):
-    centred("body", sx * 9, 27, 0, 4, 9, 11, "plate", rotation=[0, 0, sx * 10], pivot=[sx * 8, 36, 0])
-centred("body", 0, 34, 0, 14, 6, 10, "chain")                      # waist
-for i, y in enumerate((38, 41, 44)):                                # segmented abdomen
-    centred("body", 0, y, 0, 17 + i, 3, 12 + i, "plate" if i != 1 else "trim")
-centred("body", 0, 47, 0, 24, 8, 16, "plate")                       # lower chest
-centred("body", 0, 55, 0, 30, 10, 18, "plate")                      # upper chest (V silhouette)
-centred("body", 0, 49, -8.5, 22, 14, 1, "breast")                   # breastplate with glowing runes
-centred("body", 0, 52, -9.5, 10, 10, 1, "trim")                     # core frame
-centred("body", 0, 54, -10.5, 6, 6, 1, "core")                      # the wind core
-centred("body", 0, 64, 0, 18, 4, 16, "trim")                        # collar
-for sx in (-1, 1):                                                  # back exhaust fins
-    centred("body", sx * 6, 50, 11, 3, 14, 6, "dark")
-    centred("body", sx * 6, 52, 14.5, 2, 10, 1, "windcore")
+    centred("body", sx * 9, 26, 0, 4, 10, 11, "armor", rotation=[0, 0, sx * 10], pivot=[sx * 8, 36, 0])
+centred("body", 0, 34, 0, 14, 6, 10, "chain")
+for i, y in enumerate((38, 41, 44)):
+    centred("body", 0, y, 0, 17 + i, 3, 12 + i, "armor" if i != 1 else "bronze")
+centred("body", 0, 47, 0, 24, 8, 16, "armor")
+centred("body", 0, 55, 0, 32, 10, 19, "armor")                     # massive upper chest
+centred("body", 0, 49, -9, 22, 14, 1, "breast")                     # cracked breastplate, molten seams
+centred("body", 0, 52, -10, 10, 10, 1, "bronze")
+centred("body", 0, 54, -11, 6, 6, 1, "core")                        # molten core
+centred("body", 0, 64, 0, 20, 5, 17, "bronze")                      # high collar
+for k, (y, h) in enumerate(((46, 5), (52, 7), (59, 9))):            # spine spikes
+    centred("body", 0, y, 10 + k, 2, h, 2, "spike", rotation=[-35, 0, 0], pivot=[0, y, 10])
+for sx in (-1, 1):                                                   # back exhaust vents, glowing
+    centred("body", sx * 7, 49, 11, 3, 12, 5, "dark")
+    centred("body", sx * 7, 51, 13.6, 2, 8, 1, "ember")
 
-bone("head", "body", [0, 67, 0])
-centred("head", 0, 66, 0, 8, 3, 8, "chain")                         # neck
-centred("head", 0, 68, 0, 13, 13, 13, "plate")                      # great helm
-centred("head", 0, 69, -7, 11, 9, 1, "face")                        # faceplate
-centred("head", 0, 75, -7.6, 9, 2, 1, "visor")                      # T-visor
-centred("head", 0, 70, -7.6, 2, 5, 1, "visor")
-centred("head", 0, 81, 0, 2, 8, 2, "trim")                          # crown spike
+bone("cape", "body", [0, 64, 9])                                     # tattered cape
+for k, (x, ln) in enumerate(((-10, 26), (-6, 31), (-2, 24), (2, 33), (6, 27), (10, 22))):
+    cube("cape", [x - 2, 64 - ln, 9], [4, ln, 1], "cloth")
+
+bone("head", "body", [0, 67, -2], rotation=[-10, 0, 0])             # head held low, glaring up
+centred("head", 0, 66, -1, 8, 3, 8, "chain")
+centred("head", 0, 68, -1, 13, 12, 13, "armor")                     # helm
+centred("head", 0, 71, -8, 11, 7, 1, "skull")                       # skull face
+centred("head", 0, 68, -8.2, 9, 3, 1, "jaw")                        # jaw with fangs
 for sx in (-1, 1):
-    centred("head", sx * 7, 69, 0, 2, 8, 10, "plate2")              # cheek guards
-    centred("head", sx * 5, 79, 0, 2, 6, 2, "trim", rotation=[0, 0, -sx * 22], pivot=[sx * 5, 80, 0])  # horns
+    centred("head", sx * 3, 76, -8.6, 3, 1, 1, "eye")               # ember eyes
+    centred("head", sx * 3, 77, -8.8, 5, 1, 1, "bronze", rotation=[0, 0, sx * 18], pivot=[sx * 3, 77.5, -8.8])  # angry brow
+    centred("head", sx * 7, 68, -1, 2, 9, 11, "armor")              # cheek guards
+    # swept-back horns, two segments
+    centred("head", sx * 6, 78, 0, 3, 7, 3, "spike", rotation=[-40, 0, -sx * 20], pivot=[sx * 6, 78, 0])
+    centred("head", sx * 8, 82, 5, 2, 8, 2, "spike", rotation=[-70, 0, -sx * 25], pivot=[sx * 8, 82, 5])
+for k, (x, h) in enumerate(((-3, 5), (0, 8), (3, 5))):              # spiked crown
+    centred("head", x, 80, -1, 2, h, 2, "spike")
 
 for side, sx in (("left", 1), ("right", -1)):
     sh = f"{side}_shoulder"
     bone(sh, "body", [sx * 16, 63, 0])
-    centred(sh, sx * 21, 63, 0, 16, 6, 18, "plate")                 # pauldron, three tiers
-    centred(sh, sx * 23, 59, 0, 15, 5, 17, "plate2")
-    centred(sh, sx * 24, 55, 0, 13, 4, 15, "trim")
-    centred(sh, sx * 20, 69, 0, 2, 6, 2, "trim", rotation=[0, 0, -sx * 25], pivot=[sx * 20, 69, 0])  # spike
+    centred(sh, sx * 22, 63, 0, 17, 6, 19, "armor")
+    centred(sh, sx * 24, 59, 0, 15, 5, 17, "armor")
+    centred(sh, sx * 25, 55, 0, 13, 4, 15, "bronze")
+    for k, (dx, dz, h, lean) in enumerate(((0, -5, 7, 15), (3, 1, 11, 22), (1, 6, 8, 30))):   # three spikes per pauldron
+        centred(sh, sx * (20 + dx), 69, dz, 2, h, 2, "spike", rotation=[0, 0, -sx * lean], pivot=[sx * (20 + dx), 69, dz])
 
     arm = f"{side}_arm"
-    bone(arm, sh, [sx * 21, 60, 0])
-    centred(arm, sx * 21, 46, 0, 9, 14, 9, "chain")                 # upper arm
-    centred(arm, sx * 21, 44, 0, 11, 5, 11, "plate")                # elbow cop
+    bone(arm, sh, [sx * 22, 60, 0])
+    centred(arm, sx * 22, 46, 0, 10, 14, 10, "chain")
+    centred(arm, sx * 22, 44, 0, 12, 5, 12, "armor")
+    centred(arm, sx * 27, 45, 0, 2, 5, 2, "spike", rotation=[0, 0, -sx * 70], pivot=[sx * 27, 47, 0])  # elbow spike
 
     fore = f"{side}_forearm"
-    bone(fore, arm, [sx * 21, 46, 0])
-    centred(fore, sx * 21, 32, 0, 11, 13, 11, "plate")              # vambrace
-    centred(fore, sx * 27, 33, 0, 1, 12, 6, "trim")                 # forearm fin
-    centred(fore, sx * 21, 23, 0, 12, 9, 12, "plate2")              # gauntlet
-    centred(fore, sx * 21, 27, -6.5, 12, 3, 1, "trim")              # knuckle plate
-    for k in range(4):                                              # fingers
-        centred(fore, sx * 21 + (k - 1.5) * 3, 18, -3, 2, 5, 3, "dark")
+    bone(fore, arm, [sx * 22, 46, 0])
+    centred(fore, sx * 22, 32, 0, 12, 13, 12, "armor")
+    centred(fore, sx * 22, 23, 0, 13, 9, 13, "armor")               # heavy gauntlet
+    centred(fore, sx * 22, 27, -7, 13, 3, 1, "bronze")
+    centred(fore, sx * 29, 14, 0, 1, 24, 4, "blade")                # forearm blade, longer than the fist
+    for k in range(4):                                              # talons
+        centred(fore, sx * 22 + (k - 1.5) * 3, 15, -5, 2, 8, 2, "claw", rotation=[-18, 0, 0], pivot=[sx * 22 + (k - 1.5) * 3, 23, -5])
 
-ANIM_BONES = ["root", "vortex_0", "vortex_1", "vortex_2", "vortex_3", "body", "head", "left_shoulder", "right_shoulder",
-              "left_arm", "right_arm", "left_forearm", "right_forearm"]
+ANIM_BONES = ["root", "vortex_0", "vortex_1", "vortex_2", "vortex_3", "body", "head", "cape", "left_shoulder",
+              "right_shoulder", "left_arm", "right_arm", "left_forearm", "right_forearm"]
 
 # ----------------------------------------------------------------------------------------------- texture (hand-styled pixel art)
 
-COPPER = (205, 112, 74)
-COPPER_HI = (236, 160, 112)
-PATINA = (70, 152, 128)
-PATINA_HI = (110, 190, 162)
-PATINA_LO = (44, 104, 90)
-TRIM = (214, 150, 82)
-TRIM_HI = (246, 206, 128)
-TRIM_LO = (150, 92, 50)
-DARK = (58, 61, 64)
-DARK_HI = (84, 88, 92)
-DARK_LO = (36, 38, 41)
-GLOW = (170, 245, 255)
-GLOW_HI = (235, 255, 255)
+ARMOR = (40, 46, 48)
+ARMOR_HI = (70, 80, 80)
+ARMOR_LO = (20, 22, 25)
+PATINA = (44, 82, 74)
+BRONZE = (118, 74, 46)
+BRONZE_HI = (168, 112, 66)
+BRONZE_LO = (70, 42, 28)
+DARK = (30, 31, 34)
+DARK_HI = (52, 54, 58)
+DARK_LO = (16, 16, 18)
+EMBER = (255, 86, 34)
+EMBER_HI = (255, 196, 120)
+BONE_C = (196, 186, 160)
 
 
 def box_layout(size):
@@ -170,9 +183,23 @@ def mix(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def paint_face(px, gx, rect, mat, face):
+def crack_mask(fw, fh, seed, density):
+    """Random-walk cracks across a face: the molten seams that glow through the armor."""
+    r = random.Random(seed)
+    cells = set()
+    for _ in range(max(1, int(fw * fh * density / 40))):
+        x, y = r.randrange(fw), r.randrange(fh)
+        for _ in range(r.randint(3, 9)):
+            cells.add((x, y))
+            x = min(fw - 1, max(0, x + r.choice((-1, 0, 1))))
+            y = min(fh - 1, max(0, y + r.choice((0, 1, 1))))
+    return cells
+
+
+def paint_face(px, gx, rect, mat, face, seed):
     fx, fy, fw, fh = rect
     big = fw >= 6 and fh >= 6
+    cracks = crack_mask(fw, fh, seed, 0.9 if mat == "breast" else 0.35) if mat in ("armor", "breast") and big else set()
     for y in range(fh):
         for x in range(fw):
             edge_tl = x == 0 or y == 0
@@ -180,68 +207,85 @@ def paint_face(px, gx, rect, mat, face):
             n = rnd.random()
             a = 255
             glow = None
-            if mat in ("plate", "plate2", "breast", "face"):
-                base = PATINA if mat != "plate2" else mix(PATINA, (120, 150, 104), 0.45)
-                streak = (x * 7 + (x // 3) * 13) % 5 == 0 and y > fh * 0.3
-                col = mix(base, PATINA_LO, 0.35) if streak else base
-                if n < 0.18: col = mix(col, PATINA_HI, 0.5)
-                elif n < 0.3: col = mix(col, PATINA_LO, 0.4)
-                if edge_tl: col = COPPER_HI if n < 0.7 else COPPER
-                elif edge_br: col = mix(COPPER, PATINA_LO, 0.45)
-                elif (x == 1 or y == 1) and rnd.random() < 0.5: col = mix(COPPER, PATINA, 0.4)
+            if mat in ("armor", "breast"):
+                col = ARMOR
+                if n < 0.2: col = ARMOR_HI
+                elif n < 0.35: col = ARMOR_LO
+                elif n < 0.42: col = mix(ARMOR, PATINA, 0.6)       # old oxidation
+                if edge_tl: col = BRONZE if n < 0.6 else BRONZE_LO
+                elif edge_br: col = ARMOR_LO
                 if big and face not in ("up", "down") and y > 0 and y % 7 == 0 and 0 < x < fw - 1:
-                    col = PATINA_LO
+                    col = ARMOR_LO
                 if big and (x, y) in ((2, 2), (fw - 3, 2), (2, fh - 3), (fw - 3, fh - 3)):
-                    col = TRIM_HI
-                if mat == "breast" and face == "north":
-                    cx = fw / 2
-                    if (abs(x - cx + 0.5) < 0.6 and 2 < y < fh - 2) or (y == fh // 2 and 2 < x < fw - 3) \
-                            or (abs(abs(x - cx + 0.5) - (fh - y) * 0.6) < 0.5 and y > fh // 2):
-                        col, glow = GLOW, GLOW
-                if mat == "face" and face == "north" and y > fh - 3:
-                    col = DARK_LO if x % 2 == 0 else mix(DARK, PATINA_LO, 0.3)
-            elif mat == "trim":
-                col = TRIM
-                if n < 0.25: col = TRIM_HI
-                elif n < 0.4: col = mix(TRIM, TRIM_LO, 0.5)
-                if edge_tl: col = TRIM_HI
-                if edge_br: col = TRIM_LO
-                if fh >= 4 and y == fh // 2 and 0 < x < fw - 1: col = TRIM_LO
+                    col = BRONZE_HI
+                if (x, y) in cracks and not edge_tl:
+                    col = EMBER if n < 0.7 else EMBER_HI
+                    glow = col
+            elif mat == "skull":
+                col = mix(BONE_C, ARMOR, 0.55)
+                if n < 0.3: col = mix(col, ARMOR_LO, 0.4)
+                if y == 0 or (x in (fw // 2 - 1, fw // 2) and y > fh - 3): col = ARMOR_LO  # brow + nose cavity
+            elif mat == "jaw":
+                col = ARMOR_LO
+                if y == fh - 1 and x % 2 == 0: col = BONE_C       # fangs
+                if y == fh - 2 and x % 4 == 1: col = BONE_C
+            elif mat == "eye":
+                col = EMBER_HI if x == fw // 2 else EMBER
+                glow = col
+            elif mat == "bronze":
+                col = BRONZE
+                if n < 0.25: col = BRONZE_HI
+                elif n < 0.45: col = BRONZE_LO
+                if edge_br: col = BRONZE_LO
+            elif mat == "spike":
+                t = y / max(1, fh - 1)
+                col = mix(DARK_HI, BONE_C, 0.25) if face in ("up",) else mix(ARMOR_HI, DARK_LO, t)
+                if face == "up": col = mix(BONE_C, ARMOR_HI, 0.4)
+            elif mat == "blade":
+                col = mix((150, 156, 160), (90, 96, 100), y / max(1, fh - 1))
+                if x == 0 or face in ("north",): col = (205, 210, 214)  # honed edge
+                if y > fh * 0.6 and n < 0.25: col = (110, 24, 18)        # stains
+            elif mat == "claw":
+                col = mix(DARK_HI, DARK_LO, y / max(1, fh - 1))
+                if y >= fh - 2: col = EMBER; glow = col                 # red-hot talon tips
             elif mat == "chain":
                 col = DARK_HI if ((x + (y // 2) % 2) % 2 == 0) else DARK
                 if y % 2 == 1: col = mix(col, DARK_LO, 0.4)
             elif mat == "dark":
                 col = DARK if n > 0.2 else DARK_HI
                 if edge_br: col = DARK_LO
+            elif mat == "cloth":
+                col = mix((46, 18, 20), (22, 10, 12), n)               # dried-blood crimson
+                if y > fh - 4 and (x + y) % 3 == 0:
+                    col, a = (0, 0, 0), 0                                # frayed, torn hem
             elif mat == "core":
                 d = max(abs(x - (fw - 1) / 2), abs(y - (fh - 1) / 2)) / max(1, (fw - 1) / 2)
-                col = mix(GLOW_HI, (90, 200, 240), d)
+                col = mix(EMBER_HI, (200, 30, 10), d)
                 glow = col
-            elif mat == "visor":
-                col = GLOW_HI if n < 0.5 else GLOW
+            elif mat == "ember":
+                col = EMBER if n < 0.6 else EMBER_HI
                 glow = col
-            elif mat == "windcore":
+            elif mat == "stormcore":
                 s = math.sin(x * 0.9 + y * 0.6) * 0.5 + 0.5
-                col = mix((140, 205, 232), (225, 248, 255), s)
-                a = 210
-                glow = col
-            elif mat == "wind":
+                col = mix((22, 24, 30), (70, 74, 86), s)
+                a = 225
+                if n < 0.05: col, glow = EMBER, EMBER
+            elif mat == "storm":
                 s = math.sin(x * 1.3 - y * 0.8) * 0.5 + 0.5
-                col = mix((190, 228, 242), (250, 255, 255), s)
-                a = 170 if n < 0.75 else 110
-                glow = col
+                col = mix((40, 42, 52), (96, 100, 116), s)
+                a = 200 if n < 0.75 else 130
             else:
                 col = (255, 0, 255)
             px[fx + x, fy + y] = (*col, a)
             if glow is not None:
-                gx[fx + x, fy + y] = (*glow, 230 if mat in ("core", "visor") else (190 if mat == "breast" else 140))
+                gx[fx + x, fy + y] = (*glow, 255 if mat in ("core", "eye") else 220)
 
 
 def paint(img, glow):
     px, gx = img.load(), glow.load()
-    for c in CUBES:
-        for face, rect in face_rects(c).items():
-            paint_face(px, gx, rect, c["mat"], face)
+    for i, c in enumerate(CUBES):
+        for j, (face, rect) in enumerate(face_rects(c).items()):
+            paint_face(px, gx, rect, c["mat"], face, i * 7 + j)
 
 
 # ----------------------------------------------------------------------------------------------- preview (software render, to check without the game)
@@ -260,12 +304,22 @@ def apply(M, p):
     return [sum(M[i][k] * p[k] for k in range(3)) for i in range(3)]
 
 
-def preview(img, path, views=((180, 10), (145, 12), (215, 12), (0, 8)), scale=4):
-    """Renders the model from a few angles (textured, flat-shaded) so changes can be checked without starting the game."""
+def bone_chain(name):
+    by = {b["name"]: b for b in BONES}
+    chain = []
+    while name:
+        chain.append(by[name])
+        name = by[name]["parent"]
+    return chain  # innermost first
+
+
+def preview(img, path, views=((0, 8), (35, 10), (145, 10), (90, 6)), scale=4):
+    """Renders the model from a few angles (textured, flat-shaded) so changes can be checked without starting the game.
+    Bone rest rotations are applied the way GeckoLib does (x/y negated for Bedrock geometry)."""
     from PIL import ImageDraw
     tex = img.load()
-    W, H = 400, 420
-    out = Image.new("RGB", (W * len(views), H), (34, 36, 44))
+    W, H = 400, 440
+    out = Image.new("RGB", (W * len(views), H), (24, 22, 26))
     dr = ImageDraw.Draw(out)
     for vi, (yaw, pitch) in enumerate(views):
         cam = rot_matrix(pitch, yaw, 0)
@@ -275,6 +329,7 @@ def preview(img, path, views=((180, 10), (145, 12), (215, 12), (0, 8)), scale=4)
             w, h, d = c["size"]
             R = rot_matrix(*c["rotation"]) if c["rotation"] else None
             piv = c["pivot"] or [0, 0, 0]
+            chain = [(rot_matrix(-b["rotation"][0], b["rotation"][1], b["rotation"][2]), b["pivot"]) for b in bone_chain(c["bone"]) if b["rotation"]]
             rects = face_rects(c)
             faces = {
                 "north": ((ox + w, oy + h, oz), (-1, 0, 0), (0, -1, 0), w, h, (0, 0, -1)),
@@ -285,15 +340,18 @@ def preview(img, path, views=((180, 10), (145, 12), (215, 12), (0, 8)), scale=4)
                 "down": ((ox + w, oy, oz), (-1, 0, 0), (0, 0, 1), w, d, (0, -1, 0)),
             }
 
-            def tf(p):
-                if R:
-                    q = apply(R, [p[i] - piv[i] for i in range(3)])
-                    p = [q[i] + piv[i] for i in range(3)]
+            def tf(p, vec=False):
+                for M, pv in ([(R, piv)] if R else []) + chain:
+                    if vec:
+                        p = apply(M, p)
+                    else:
+                        q = apply(M, [p[i] - pv[i] for i in range(3)])
+                        p = [q[i] + pv[i] for i in range(3)]
                 return apply(cam, p)
 
             for fname, (o, ua, va, fw, fh, nrm) in faces.items():
                 rx, ry, _, _ = rects[fname]
-                n = apply(cam, apply(R, list(nrm)) if R else list(nrm))
+                n = tf(list(nrm), vec=True)
                 if n[2] > 0.05:
                     continue
                 shade = 0.6 + 0.4 * max(0.0, min(1.0, -n[2] * 0.5 + n[1] * 0.6 + 0.3))
@@ -351,6 +409,7 @@ A = {}
 A["idle"] = anim(2.0, True, {
     "body": {ROT: [(0, [0, 0, 0]), (1, [2, 0, 0]), (2, [0, 0, 0])], POS: [(0, [0, 0, 0]), (1, [0, 1, 0]), (2, [0, 0, 0])]},
     "head": {ROT: [(0, [0, 0, 0]), (1, [-3, 4, 0]), (2, [0, 0, 0])]},
+    "cape": {ROT: [(0, [8, 0, 0]), (1, [14, 0, 2]), (2, [8, 0, 0])]},
     **arms([(0, [0, 0, -6]), (1, [5, 0, -9]), (2, [0, 0, -6])], [(0, [0, 0, 6]), (1, [5, 0, 9]), (2, [0, 0, 6])],
            [(0, [-10, 0, 0]), (2, [-10, 0, 0])], [(0, [-10, 0, 0]), (2, [-10, 0, 0])]),
 })
@@ -437,6 +496,8 @@ def geo_json():
     bones = []
     for b in BONES:
         bj = {"name": b["name"], "pivot": b["pivot"]}
+        if b["rotation"]:
+            bj["rotation"] = b["rotation"]
         if b["parent"]:
             bj["parent"] = b["parent"]
         cubes = []
@@ -488,6 +549,7 @@ def bbmodel(png_bytes):
             if ch["parent"] == b["name"]:
                 children.append(group(ch))
         return {"name": b["name"], "origin": [-b["pivot"][0], b["pivot"][1], b["pivot"][2]], "color": 0,
+                "rotation": [-(b["rotation"] or [0, 0, 0])[0], -(b["rotation"] or [0, 0, 0])[1], (b["rotation"] or [0, 0, 0])[2]],
                 "uuid": group_uuid[b["name"]], "export": True, "isOpen": False, "locked": False, "visibility": True,
                 "autouv": 0, "children": children}
 
