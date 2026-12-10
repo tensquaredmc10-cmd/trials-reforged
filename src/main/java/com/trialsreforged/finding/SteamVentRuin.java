@@ -3,6 +3,7 @@ package com.trialsreforged.finding;
 import com.trialsreforged.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -33,6 +34,40 @@ final class SteamVentRuin {
         return level.isLoaded(new BlockPos(x, 64, z));
     }
 
+    /** Blocks that belong to a Reforged Trial Chamber (its own pieces can sit above the atrium). */
+    private static boolean chamberBlock(BlockState s) {
+        String id = BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString();
+        return id.startsWith("trialsreforged:") || id.contains("tuff") || id.contains("copper") || s.is(Blocks.TRIAL_SPAWNER) || s.is(Blocks.VAULT);
+    }
+
+    private static final String[] BUILT = {"planks", "brick", "glass", "wool", "concrete", "slab", "stairs", "door", "fence", "carpet",
+            "_bed", "scaffolding", "lantern", "torch", "rail", "iron_bars", "chain", "lamp", "quartz", "polished", "cut_", "chiseled",
+            "sea_lantern", "crafting", "furnace", "barrel", "chest", "sign", "banner", "ladder", "button", "pressure_plate",
+            "bookshelf", "tnt", "hay_block", "stained", "smithing", "anvil", "beacon", "lectern", "bell", "cobweb", "spawner"};
+
+    /** True when the platform area or the shaft's path holds anything built (outside the chamber itself). */
+    private static boolean somethingBuilt(ServerLevel level, int cx, int cz, int fromY, int fy) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = fy - 3; y <= fy + 12; y++)
+            for (int dx = -6; dx <= 6; dx++)
+                for (int dz = -6; dz <= 6; dz++)
+                    if (built(level, p.set(cx + dx, y, cz + dz))) return true;
+        for (int y = fromY; y < fy - 3; y++)
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++)
+                    if (built(level, p.set(cx + dx, y, cz + dz))) return true;
+        return false;
+    }
+
+    private static boolean built(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        if (s.isAir() || chamberBlock(s)) return false;
+        if (level.getBlockEntity(p) != null) return true;
+        String path = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+        for (String k : BUILT) if (path.contains(k)) return true;
+        return false;
+    }
+
     static void build(ServerLevel level, BoundingBox atrium) {
         int cx = atrium.minX() + 10, cz = atrium.minZ() + 2;  // shaft centre
         int wallZ = atrium.minZ();                             // the atrium's north wall plane: the ladder's backing
@@ -42,6 +77,11 @@ final class SteamVentRuin {
         boolean water = top > floor + 1;
         int fy = water ? top : top - 1;                        // the platform's own level
         if (fy <= atrium.maxY() + 4) return;                   // no room above the chamber
+        // Never build over anything someone made: a story set piece, a village, a mineshaft, a player's base.
+        if (somethingBuilt(level, cx, cz, atrium.maxY() + 1, fy)) {
+            com.trialsreforged.TrialsReforged.LOG.info("No steam vent above the chamber at {} {}: something is already built there", cx, cz);
+            return;
+        }
         RandomSource r = RandomSource.create(BlockPos.asLong(cx, 0, cz));
 
         // ---- the shaft: lined with tuff bricks, a lit copper bulb every 8 blocks, ladder on the north side
@@ -51,6 +91,7 @@ final class SteamVentRuin {
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos p = new BlockPos(cx + dx, y, cz + dz);
                     boolean wall = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                    if (wall && chamberBlock(level.getBlockState(p))) continue;   // where it crosses a chamber corridor, keep that corridor's walls
                     BlockState s;
                     if (!wall) s = Blocks.AIR.defaultBlockState();
                     else if (y % 8 == 0 && dz == 2 && dx == 0) s = Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true);
