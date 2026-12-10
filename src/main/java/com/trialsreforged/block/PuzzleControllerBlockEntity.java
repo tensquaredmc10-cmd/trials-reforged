@@ -403,7 +403,11 @@ public class PuzzleControllerBlockEntity extends BlockEntity {
     private static BlockPos support(ServerLevel level, BlockPos lever) {
         BlockState s = level.getBlockState(lever);
         if (!(s.getBlock() instanceof FaceAttachedHorizontalDirectionalBlock)) return lever.below();
-        return lever.relative(FaceAttachedHorizontalDirectionalBlock.getConnectedDirection(s).getOpposite());
+        return switch (s.getValue(BlockStateProperties.ATTACH_FACE)) {
+            case FLOOR -> lever.below();
+            case CEILING -> lever.above();
+            default -> lever.relative(s.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite());
+        };
     }
 
     /** 0 = fresh copper ... 3 = fully oxidized; anything else sorts last. */

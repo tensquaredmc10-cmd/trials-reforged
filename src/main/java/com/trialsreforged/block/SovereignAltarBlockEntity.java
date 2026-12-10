@@ -4,6 +4,7 @@ import com.trialsreforged.TRConfig;
 import com.trialsreforged.chamber.ChamberData;
 import com.trialsreforged.chamber.Chambers;
 import com.trialsreforged.entity.TrialSovereign;
+import com.trialsreforged.registry.ModBlockEntities;
 import com.trialsreforged.registry.ModBlocks;
 import com.trialsreforged.registry.ModEntities;
 import com.trialsreforged.registry.ModSounds;

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "trialsreforged:reforged_trial_chambers",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 94251327,
+    "spacing": 72,
+    "separation": 32
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": "Trials Reforged: spawners eject keys like vanilla",
+    "min_format": 94,
+    "max_format": 999,
+    "pack_format": 94
+  }
+}
