@@ -27,7 +27,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources")
 DATA = os.path.join(ROOT, "data")
 NS = "trialsreforged"
 DATA_VERSION = 3955  # 1.21.1 format; the game's DataFixer upgrades it on load (all blocks used exist since 1.21)
-LINK = f"{NS}:link"
+ENTRY = f"{NS}:entry"   # every piece's inbound connector
+EXIT = f"{NS}:exit"     # outbound connectors: they target ENTRY, and nothing targets them
 EMPTY = "minecraft:empty"
 
 WINGS = ["wind", "forge", "flooded", "maze"]
@@ -83,7 +84,7 @@ class T:
 
     def jigsaw(self, x, y, z, orientation, pool=EMPTY, final="minecraft:air", joint="rollable", priority=0):
         self.set(x, y, z, f"jigsaw[orientation={orientation}]", {
-            "id": "minecraft:jigsaw", "name": LINK, "target": LINK, "pool": pool,
+            "id": "minecraft:jigsaw", "name": ENTRY if pool == EMPTY else EXIT, "target": ENTRY, "pool": pool,
             "final_state": final, "joint": joint,
             "placement_priority": priority, "selection_priority": priority,
         })

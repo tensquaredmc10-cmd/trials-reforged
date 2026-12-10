@@ -122,15 +122,15 @@ All templates come from `tools/gen_structures.py`. Edit the script and re-run it
 | Piece | Size (x·y·z) | Jigsaw connectors |
 |---|---|---|
 | `atrium` (start pool) | 35·22·35 | 4 side exits → `<wing>/corridor_1` (priority 8), floor centre ↓ `shaft` (priority 10, aligned) |
-| `shaft` | 5·8·5 | ↑ link, ↓ `arena`; bottom layer is the **Sovereign Seal** |
-| `arena` | 41·23·41 | ↑ link at the north edge (ladder up the wall) |
-| `<wing>/corridor_<n>_s<step>` | 7·7·5 | N link in, S exit → `room_<step>` (or `core` after step 3) |
-| `<wing>/room_<type>_s<step>` | 19·11–19·19 | N link in (at entry height), exit → `corridor_<step+1>`, sides → `<wing>/side` |
-| `<wing>/core` | 19·14·19 | N link in only; DOOR gates in the doorway |
-| `<wing>/side_<kind>` | 9·8·16 | N link in (terminal) |
+| `shaft` | 5·8·5 | ↑ entry, ↓ `arena`; bottom layer is the **Sovereign Seal** |
+| `arena` | 41·23·41 | ↑ entry at the north edge (ladder up the wall) |
+| `<wing>/corridor_<n>_s<step>` | 7·7·5 | N entry, S exit → `room_<step>` (or `core` after step 3) |
+| `<wing>/room_<type>_s<step>` | 19·11–19·19 | N entry (at entry height), exit → `corridor_<step+1>`, sides → `<wing>/side` |
+| `<wing>/core` | 19·14·19 | N entry only; DOOR gates in the doorway |
+| `<wing>/side_<kind>` | 9·8·16 | N entry (terminal) |
 | `plug` | 3·3·1 | fallback for every pool, so an unused doorway gets sealed |
 
-* Every connector uses the jigsaw name and target `trialsreforged:link`. Which pool a connector draws from decides what attaches there.
+* Every piece has one inbound connector named `trialsreforged:entry`. All outbound connectors are named `trialsreforged:exit` and target `entry`, so a piece can only ever attach by its entrance. Which pool a connector draws from decides what attaches there.
 * Step-numbered copies of each room (`_s1`, `_s2`, `_s3`) keep every wing a single guaranteed chain, so each wing always ends in its core.
 * Mechanism data lives in block-entity NBT inside the templates:
   * puzzle controller: `Puzzle`, `Radius`, `Secret`
