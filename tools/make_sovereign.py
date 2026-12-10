@@ -30,7 +30,7 @@ TEX = 256
 rnd = random.Random(7)
 
 # ----------------------------------------------------------------------------------------------- model (geo space, px)
-# Bone: name, parent, pivot. Cube: bone, origin (min corner), size, material, rotation (optional)
+# Bone: name, parent, pivot. Cube: bone, origin (min corner), size, material, rotation (optional). Front of the model is -z.
 BONES = []
 CUBES = []
 
@@ -40,73 +40,99 @@ def bone(name, parent, pivot, rotation=None):
 
 
 def cube(b, origin, size, mat, rotation=None, pivot=None, inflate=0):
-    CUBES.append(dict(bone=b, origin=origin, size=size, mat=mat, rotation=rotation, pivot=pivot, inflate=inflate))
+    CUBES.append(dict(bone=b, origin=[float(v) for v in origin], size=[int(v) for v in size], mat=mat,
+                      rotation=rotation, pivot=pivot, inflate=inflate))
+
+
+def centred(b, cx, y, cz, w, h, d, mat, **kw):
+    cube(b, [cx - w / 2, y, cz - d / 2], [w, h, d], mat, **kw)
 
 
 bone("root", None, [0, 0, 0])
-# --- wind vortex (three counter-spinning rings + a funnel core)
-for i, (y, r, th) in enumerate([(2, 9, 6), (11, 13, 7), (21, 16, 8)]):
+
+# --- the wind vortex it rides: a tapering funnel core and four counter-spinning blade rings
+bone("vortex_core", "root", [0, 0, 0])
+for y, w, h in ((0, 4, 7), (7, 6, 8), (15, 8, 9), (24, 10, 8)):
+    centred("vortex_core", 0, y, 0, w, h, w, "windcore")
+for i, (y, r, blade) in enumerate([(2, 5, 5), (9, 8, 7), (17, 11, 8), (25, 14, 9)]):
     name = f"vortex_{i}"
     bone(name, "root", [0, y, 0])
-    seg = 3
-    for k in range(4):
-        # four slanted blades per ring
-        cube(name, [r - seg, y, -seg], [seg * 2 - 1, th, seg * 2], "wind", rotation=[0, k * 90 + 20, 18], pivot=[0, y, 0])
-    cube(name, [-(r // 2), y + 1, -(r // 2)], [r, th - 2, r], "windcore")
-bone("vortex_core", "root", [0, 0, 0])
-cube("vortex_core", [-3, 0, -3], [6, 30, 6], "windcore")
+    for k in range(8):
+        a = math.radians(k * 45)
+        cx, cz = math.cos(a) * r, math.sin(a) * r
+        cube(name, [cx - blade / 2, y, cz - 0.5], [blade, 3, 1], "wind",
+             rotation=[0, -(k * 45) - 90, 14], pivot=[cx, y + 1.5, cz])
 
-# --- body
-bone("body", "root", [0, 30, 0])
-cube("body", [-9, 30, -6], [18, 6, 12], "dark")                 # waist ring
-cube("body", [-11, 33, -7], [22, 4, 14], "trim")                # belt plate
-cube("body", [-14, 36, -9], [28, 24, 18], "plate")              # chest
-cube("body", [-12, 40, -10], [24, 18, 1], "plate2")             # breastplate layer
-cube("body", [-4, 45, -11], [8, 8, 2], "core")                  # the wind core
-cube("body", [-10, 54, -10], [20, 3, 2], "trim")                # collar
-cube("body", [-12, 40, 9], [8, 14, 3], "dark")                  # back vents
-cube("body", [4, 40, 9], [8, 14, 3], "dark")
-cube("body", [-11, 44, 11], [3, 6, 2], "windcore")
-cube("body", [8, 44, 11], [3, 6, 2], "windcore")
+# --- body (pivot at the waist so the whole upper body can lean)
+bone("body", "root", [0, 32, 0])
+centred("body", 0, 28, -7, 16, 8, 2, "plate", rotation=[-12, 0, 0], pivot=[0, 36, -7])   # hip faulds
+centred("body", 0, 28, 7, 14, 8, 2, "plate", rotation=[12, 0, 0], pivot=[0, 36, 7])
+for sx in (-1, 1):
+    centred("body", sx * 9, 27, 0, 4, 9, 11, "plate", rotation=[0, 0, sx * 10], pivot=[sx * 8, 36, 0])
+centred("body", 0, 34, 0, 14, 6, 10, "chain")                      # waist
+for i, y in enumerate((38, 41, 44)):                                # segmented abdomen
+    centred("body", 0, y, 0, 17 + i, 3, 12 + i, "plate" if i != 1 else "trim")
+centred("body", 0, 47, 0, 24, 8, 16, "plate")                       # lower chest
+centred("body", 0, 55, 0, 30, 10, 18, "plate")                      # upper chest (V silhouette)
+centred("body", 0, 49, -8.5, 22, 14, 1, "breast")                   # breastplate with glowing runes
+centred("body", 0, 52, -9.5, 10, 10, 1, "trim")                     # core frame
+centred("body", 0, 54, -10.5, 6, 6, 1, "core")                      # the wind core
+centred("body", 0, 64, 0, 18, 4, 16, "trim")                        # collar
+for sx in (-1, 1):                                                  # back exhaust fins
+    centred("body", sx * 6, 50, 11, 3, 14, 6, "dark")
+    centred("body", sx * 6, 52, 14.5, 2, 10, 1, "windcore")
 
-bone("head", "body", [0, 60, 0])
-cube("head", [-7, 60, -7], [14, 14, 14], "plate")
-cube("head", [-6, 66, -8], [12, 2, 1], "visor")                 # glowing visor slit
-cube("head", [-1, 74, -6], [2, 8, 12], "trim")                  # crest
-cube("head", [-8, 59, -8], [16, 3, 16], "trim")                 # gorget
+bone("head", "body", [0, 67, 0])
+centred("head", 0, 66, 0, 8, 3, 8, "chain")                         # neck
+centred("head", 0, 68, 0, 13, 13, 13, "plate")                      # great helm
+centred("head", 0, 69, -7, 11, 9, 1, "face")                        # faceplate
+centred("head", 0, 75, -7.6, 9, 2, 1, "visor")                      # T-visor
+centred("head", 0, 70, -7.6, 2, 5, 1, "visor")
+centred("head", 0, 81, 0, 2, 8, 2, "trim")                          # crown spike
+for sx in (-1, 1):
+    centred("head", sx * 7, 69, 0, 2, 8, 10, "plate2")              # cheek guards
+    centred("head", sx * 5, 79, 0, 2, 6, 2, "trim", rotation=[0, 0, -sx * 22], pivot=[sx * 5, 80, 0])  # horns
 
 for side, sx in (("left", 1), ("right", -1)):
-    shoulder = f"{side}_shoulder"
-    bone(shoulder, "body", [sx * 17, 57, 0])
-    ox = 13 if sx > 0 else -27
-    cube(shoulder, [ox, 52, -8], [14, 10, 16], "plate")         # pauldron
-    cube(shoulder, [ox + (2 if sx > 0 else 1), 61, -6], [11, 3, 12], "trim")
-    arm = f"{side}_arm"
-    bone(arm, shoulder, [sx * 19, 54, 0])
-    ax = 15 if sx > 0 else -24
-    cube(arm, [ax, 38, -4], [9, 16, 8], "dark")                 # upper arm
-    fore = f"{side}_forearm"
-    bone(fore, arm, [sx * 19, 39, 0])
-    cube(fore, [ax - 1, 22, -5], [11, 17, 10], "plate")         # gauntlet sleeve
-    cube(fore, [ax - 2, 12, -6], [13, 11, 12], "plate2" if sx > 0 else "plate")  # fist
-    cube(fore, [ax - 1, 26, -6], [11, 2, 1], "trim")
+    sh = f"{side}_shoulder"
+    bone(sh, "body", [sx * 16, 63, 0])
+    centred(sh, sx * 21, 63, 0, 16, 6, 18, "plate")                 # pauldron, three tiers
+    centred(sh, sx * 23, 59, 0, 15, 5, 17, "plate2")
+    centred(sh, sx * 24, 55, 0, 13, 4, 15, "trim")
+    centred(sh, sx * 20, 69, 0, 2, 6, 2, "trim", rotation=[0, 0, -sx * 25], pivot=[sx * 20, 69, 0])  # spike
 
-ANIM_BONES = ["root", "vortex_0", "vortex_1", "vortex_2", "body", "head", "left_shoulder", "right_shoulder",
+    arm = f"{side}_arm"
+    bone(arm, sh, [sx * 21, 60, 0])
+    centred(arm, sx * 21, 46, 0, 9, 14, 9, "chain")                 # upper arm
+    centred(arm, sx * 21, 44, 0, 11, 5, 11, "plate")                # elbow cop
+
+    fore = f"{side}_forearm"
+    bone(fore, arm, [sx * 21, 46, 0])
+    centred(fore, sx * 21, 32, 0, 11, 13, 11, "plate")              # vambrace
+    centred(fore, sx * 27, 33, 0, 1, 12, 6, "trim")                 # forearm fin
+    centred(fore, sx * 21, 23, 0, 12, 9, 12, "plate2")              # gauntlet
+    centred(fore, sx * 21, 27, -6.5, 12, 3, 1, "trim")              # knuckle plate
+    for k in range(4):                                              # fingers
+        centred(fore, sx * 21 + (k - 1.5) * 3, 18, -3, 2, 5, 3, "dark")
+
+ANIM_BONES = ["root", "vortex_0", "vortex_1", "vortex_2", "vortex_3", "body", "head", "left_shoulder", "right_shoulder",
               "left_arm", "right_arm", "left_forearm", "right_forearm"]
 
-# ----------------------------------------------------------------------------------------------- texture
+# ----------------------------------------------------------------------------------------------- texture (hand-styled pixel art)
 
-PALETTE = {
-    "plate": [(64, 141, 120), (78, 160, 137), (52, 118, 101), (90, 172, 148)],     # oxidized copper
-    "plate2": [(108, 148, 107), (126, 166, 118), (93, 131, 95), (140, 178, 130)],   # weathered copper
-    "trim": [(196, 108, 72), (216, 126, 84), (171, 92, 60), (226, 146, 103)],       # fresh copper trim
-    "dark": [(64, 67, 66), (77, 80, 78), (54, 57, 56), (88, 92, 89)],               # tuff-grey under-armor
-    "core": [(160, 240, 255), (200, 250, 255), (120, 220, 250), (230, 255, 255)],
-    "visor": [(170, 245, 255), (210, 255, 255), (140, 230, 255), (240, 255, 255)],
-    "wind": [(205, 232, 240), (225, 244, 250), (180, 215, 228), (240, 250, 255)],
-    "windcore": [(150, 210, 235), (180, 230, 245), (120, 190, 220), (210, 240, 250)],
-}
-GLOW = {"core", "visor", "wind", "windcore"}
+COPPER = (205, 112, 74)
+COPPER_HI = (236, 160, 112)
+PATINA = (70, 152, 128)
+PATINA_HI = (110, 190, 162)
+PATINA_LO = (44, 104, 90)
+TRIM = (214, 150, 82)
+TRIM_HI = (246, 206, 128)
+TRIM_LO = (150, 92, 50)
+DARK = (58, 61, 64)
+DARK_HI = (84, 88, 92)
+DARK_LO = (36, 38, 41)
+GLOW = (170, 245, 255)
+GLOW_HI = (235, 255, 255)
 
 
 def box_layout(size):
@@ -114,8 +140,16 @@ def box_layout(size):
     return 2 * d + 2 * w, d + h
 
 
+def face_rects(c):
+    """Box-UV face rectangles (x, y, w, h) in texture space."""
+    w, h, d = c["size"]
+    u, v = c["uv"]
+    return {"up": (u + d, v, w, d), "down": (u + d + w, v, w, d),
+            "east": (u, v + d, d, h), "north": (u + d, v + d, w, h),
+            "west": (u + d + w, v + d, d, h), "south": (u + 2 * d + w, v + d, w, h)}
+
+
 def pack():
-    """Shelf-pack every cube's box-UV layout into a 256x256 texture."""
     order = sorted(range(len(CUBES)), key=lambda i: -box_layout(CUBES[i]["size"])[1])
     x = y = shelf = 0
     for i in order:
@@ -128,50 +162,151 @@ def pack():
     assert y + shelf <= TEX, "texture too small"
 
 
+def mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def paint_face(px, gx, rect, mat, face):
+    fx, fy, fw, fh = rect
+    big = fw >= 6 and fh >= 6
+    for y in range(fh):
+        for x in range(fw):
+            edge_tl = x == 0 or y == 0
+            edge_br = x == fw - 1 or y == fh - 1
+            n = rnd.random()
+            a = 255
+            glow = None
+            if mat in ("plate", "plate2", "breast", "face"):
+                base = PATINA if mat != "plate2" else mix(PATINA, (120, 150, 104), 0.45)
+                streak = (x * 7 + (x // 3) * 13) % 5 == 0 and y > fh * 0.3
+                col = mix(base, PATINA_LO, 0.35) if streak else base
+                if n < 0.18: col = mix(col, PATINA_HI, 0.5)
+                elif n < 0.3: col = mix(col, PATINA_LO, 0.4)
+                if edge_tl: col = COPPER_HI if n < 0.7 else COPPER
+                elif edge_br: col = mix(COPPER, PATINA_LO, 0.45)
+                elif (x == 1 or y == 1) and rnd.random() < 0.5: col = mix(COPPER, PATINA, 0.4)
+                if big and face not in ("up", "down") and y > 0 and y % 7 == 0 and 0 < x < fw - 1:
+                    col = PATINA_LO
+                if big and (x, y) in ((2, 2), (fw - 3, 2), (2, fh - 3), (fw - 3, fh - 3)):
+                    col = TRIM_HI
+                if mat == "breast" and face == "north":
+                    cx = fw / 2
+                    if (abs(x - cx + 0.5) < 0.6 and 2 < y < fh - 2) or (y == fh // 2 and 2 < x < fw - 3) \
+                            or (abs(abs(x - cx + 0.5) - (fh - y) * 0.6) < 0.5 and y > fh // 2):
+                        col, glow = GLOW, GLOW
+                if mat == "face" and face == "north" and y > fh - 3:
+                    col = DARK_LO if x % 2 == 0 else mix(DARK, PATINA_LO, 0.3)
+            elif mat == "trim":
+                col = TRIM
+                if n < 0.25: col = TRIM_HI
+                elif n < 0.4: col = mix(TRIM, TRIM_LO, 0.5)
+                if edge_tl: col = TRIM_HI
+                if edge_br: col = TRIM_LO
+                if fh >= 4 and y == fh // 2 and 0 < x < fw - 1: col = TRIM_LO
+            elif mat == "chain":
+                col = DARK_HI if ((x + (y // 2) % 2) % 2 == 0) else DARK
+                if y % 2 == 1: col = mix(col, DARK_LO, 0.4)
+            elif mat == "dark":
+                col = DARK if n > 0.2 else DARK_HI
+                if edge_br: col = DARK_LO
+            elif mat == "core":
+                d = max(abs(x - (fw - 1) / 2), abs(y - (fh - 1) / 2)) / max(1, (fw - 1) / 2)
+                col = mix(GLOW_HI, (90, 200, 240), d)
+                glow = col
+            elif mat == "visor":
+                col = GLOW_HI if n < 0.5 else GLOW
+                glow = col
+            elif mat == "windcore":
+                s = math.sin(x * 0.9 + y * 0.6) * 0.5 + 0.5
+                col = mix((140, 205, 232), (225, 248, 255), s)
+                a = 210
+                glow = col
+            elif mat == "wind":
+                s = math.sin(x * 1.3 - y * 0.8) * 0.5 + 0.5
+                col = mix((190, 228, 242), (250, 255, 255), s)
+                a = 170 if n < 0.75 else 110
+                glow = col
+            else:
+                col = (255, 0, 255)
+            px[fx + x, fy + y] = (*col, a)
+            if glow is not None:
+                gx[fx + x, fy + y] = (*glow, 230 if mat in ("core", "visor") else (190 if mat == "breast" else 140))
+
+
 def paint(img, glow):
     px, gx = img.load(), glow.load()
     for c in CUBES:
-        w, h, d = c["size"]
-        u, v = c["uv"]
-        bw, bh = box_layout(c["size"])
-        pal = PALETTE[c["mat"]]
-        mat = c["mat"]
-        for yy in range(bh):
-            for xx in range(bw):
-                # skip the two unused corners of the box-UV cross
-                if yy < d and (xx < d or xx >= d + 2 * w):
+        for face, rect in face_rects(c).items():
+            paint_face(px, gx, rect, c["mat"], face)
+
+
+# ----------------------------------------------------------------------------------------------- preview (software render, to check without the game)
+
+def rot_matrix(rx, ry, rz):
+    rx, ry, rz = (math.radians(v) for v in (rx, ry, rz))
+    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
+    X = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+    Y = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+    Z = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    mm = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    return mm(mm(X, Y), Z)
+
+
+def apply(M, p):
+    return [sum(M[i][k] * p[k] for k in range(3)) for i in range(3)]
+
+
+def preview(img, path, views=((180, 10), (145, 12), (215, 12), (0, 8)), scale=4):
+    """Renders the model from a few angles (textured, flat-shaded) so changes can be checked without starting the game."""
+    from PIL import ImageDraw
+    tex = img.load()
+    W, H = 400, 420
+    out = Image.new("RGB", (W * len(views), H), (34, 36, 44))
+    dr = ImageDraw.Draw(out)
+    for vi, (yaw, pitch) in enumerate(views):
+        cam = rot_matrix(pitch, yaw, 0)
+        polys = []
+        for c in CUBES:
+            ox, oy, oz = c["origin"]
+            w, h, d = c["size"]
+            R = rot_matrix(*c["rotation"]) if c["rotation"] else None
+            piv = c["pivot"] or [0, 0, 0]
+            rects = face_rects(c)
+            faces = {
+                "north": ((ox + w, oy + h, oz), (-1, 0, 0), (0, -1, 0), w, h, (0, 0, -1)),
+                "south": ((ox, oy + h, oz + d), (1, 0, 0), (0, -1, 0), w, h, (0, 0, 1)),
+                "east": ((ox, oy + h, oz), (0, 0, 1), (0, -1, 0), d, h, (-1, 0, 0)),
+                "west": ((ox + w, oy + h, oz + d), (0, 0, -1), (0, -1, 0), d, h, (1, 0, 0)),
+                "up": ((ox + w, oy + h, oz + d), (-1, 0, 0), (0, 0, -1), w, d, (0, 1, 0)),
+                "down": ((ox + w, oy, oz), (-1, 0, 0), (0, 0, 1), w, d, (0, -1, 0)),
+            }
+
+            def tf(p):
+                if R:
+                    q = apply(R, [p[i] - piv[i] for i in range(3)])
+                    p = [q[i] + piv[i] for i in range(3)]
+                return apply(cam, p)
+
+            for fname, (o, ua, va, fw, fh, nrm) in faces.items():
+                rx, ry, _, _ = rects[fname]
+                n = apply(cam, apply(R, list(nrm)) if R else list(nrm))
+                if n[2] > 0.05:
                     continue
-                col = pal[0]
-                n = rnd.random()
-                if n < 0.25: col = pal[1]
-                elif n < 0.45: col = pal[2]
-                if mat in ("plate", "plate2"):
-                    # plate seams, rivets and copper showing through at the edges
-                    fy = yy - d
-                    if yy >= d and (fy % 8 == 0):
-                        col = pal[2]
-                    if yy >= d and (xx % 6 == 3 and fy % 8 == 4):
-                        col = (210, 130, 90)
-                    if yy >= d and (fy == 0 or fy == h - 1):
-                        col = (190, 112, 76) if rnd.random() < 0.6 else pal[3]
-                    if rnd.random() < 0.04:
-                        col = pal[3]
-                elif mat == "trim":
-                    if (xx + yy) % 5 == 0:
-                        col = pal[3]
-                elif mat in ("wind", "windcore"):
-                    s = math.sin((xx * 0.9 + yy * 0.5)) * 0.5 + 0.5
-                    col = tuple(int(a * (0.85 + 0.15 * s)) for a in pal[0])
-                elif mat in ("core", "visor"):
-                    cx, cy = bw / 2, bh / 2
-                    r = math.hypot(xx - cx, yy - cy) / max(cx, cy)
-                    col = tuple(min(255, int(a * (1.1 - 0.3 * r))) for a in pal[0])
-                a = 255
-                if mat == "wind":
-                    a = 190 if rnd.random() < 0.7 else 120
-                px[u + xx, v + yy] = (*col, a)
-                if mat in GLOW:
-                    gx[u + xx, v + yy] = (*col, 255 if mat in ("core", "visor") else 150)
+                shade = 0.6 + 0.4 * max(0.0, min(1.0, -n[2] * 0.5 + n[1] * 0.6 + 0.3))
+                for ty in range(fh):
+                    for tx in range(fw):
+                        col = tex[rx + tx, ry + ty]
+                        if col[3] == 0:
+                            continue
+                        corners = [tf([o[i] + ua[i] * (tx + du) + va[i] * (ty + dv) for i in range(3)])
+                                   for du, dv in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                        z = sum(cc[2] for cc in corners) / 4
+                        polys.append((z, [(W * vi + W / 2 + cc[0] * scale, H - 30 - cc[1] * scale) for cc in corners],
+                                      tuple(int(v * shade) for v in col[:3])))
+        polys.sort(key=lambda t: -t[0])
+        for _, pts, col in polys:
+            dr.polygon(pts, fill=col)
+    out.save(path)
 
 
 # ----------------------------------------------------------------------------------------------- animations
@@ -191,7 +326,7 @@ def anim(length, loop, frames, vortex_speed=360, hold=False):
         bones[b] = {}
         for ch, kf in chans.items():
             bones[b][ch] = {f"{t:.4f}": v for t, v in kf}
-    for i, mul in enumerate((1.0, -0.8, 0.6)):
+    for i, mul in enumerate((1.2, -0.9, 0.7, -0.5)):
         bones.setdefault(f"vortex_{i}", {})[ROT] = spin_frames(length, vortex_speed * mul, i * 30)
     a = {"animation_length": length, "bones": bones}
     if loop:
@@ -406,6 +541,8 @@ def main():
     os.makedirs(bb_dir, exist_ok=True)
     with open(os.path.join(bb_dir, "trial_sovereign.bbmodel"), "w") as f:
         json.dump(bbmodel(buf.getvalue()), f)
+    if os.environ.get("PREVIEW"):
+        preview(img, os.environ["PREVIEW"])
     print(f"{len(BONES)} bones, {len(CUBES)} cubes, {len(A)} animations")
 
 

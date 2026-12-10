@@ -28,19 +28,23 @@ public class SovereignClientTest implements FabricClientGameTest {
                     "warded_tuff_bricks", "sovereign_seal", "ambient_emitter", "ambush_trigger"};
             for (int i = 0; i < blocks.length; i++)
                 s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~4 trialsreforged:" + blocks[i]);
+            ctx.runOnClient(mc -> mc.options.hideGui = true);
             ctx.waitTicks(40);
             ctx.takeScreenshot("blocks");
             for (int i = 0; i < blocks.length; i++)
                 s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~5 minecraft:air");
             s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -12");
-            s.runCommand("execute as @p at @s run summon trialsreforged:trial_sovereign ~ ~ ~10");
+            s.runCommand("execute as @p at @s run summon trialsreforged:trial_sovereign ~ ~ ~10 {Rotation:[180f,0f]}");
             ctx.waitTicks(30);
             ctx.takeScreenshot("sovereign_awaken");
             ctx.waitTicks(80);
             ctx.takeScreenshot("sovereign_idle");
-            s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 30 0");
+            s.runCommand("execute as @p at @s run tp @s ~-6 ~ ~2 -35 -10");
             ctx.waitTicks(20);
             ctx.takeScreenshot("sovereign_side");
+            s.runCommand("execute as @p at @s run tp @s ~3 ~ ~5 0 -15");
+            ctx.waitTicks(20);
+            ctx.takeScreenshot("sovereign_close");
         }
     }
 }
