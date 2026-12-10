@@ -15,6 +15,7 @@ public class SovereignClientTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext ctx) {
         // software rendering in CI is slow: keep the world small so it loads in time
         ctx.runOnClient(mc -> {
+            mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
             mc.options.renderDistance().set(4);
             mc.options.simulationDistance().set(5);
         });
@@ -63,7 +64,7 @@ public class SovereignClientTest implements FabricClientGameTest {
             TestServerContext s = sp.getServer();
             s.runCommand("gamerule doDaylightCycle false");
             s.runCommand("time set noon");
-            s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 10");
+            s.runCommand("execute as @p at @s run tp @s ~ 200 ~ 0 -15");
             // compass aimed at a point 30 blocks east of the player (east = to the left when facing south)
             s.runCommand("clear @p");
             s.runCommand("give @p trialsreforged:trial_compass");
@@ -104,13 +105,13 @@ public class SovereignClientTest implements FabricClientGameTest {
             });
             if (spots.length == 9) {
                 if (spots[0] != Integer.MIN_VALUE) {
-                    s.runCommand("tp @p " + (spots[0] - 13) + " " + (spots[1] + 10) + " " + (spots[2] - 13) + " -45 25");
+                    s.runCommand("tp @p " + (spots[0] - 13) + " " + (spots[1] + 3) + " " + (spots[2] - 13) + " -45 8");
                     ctx.waitTicks(100);
                     sp.getClientWorld().waitForChunksRender();
                     ctx.takeScreenshot("chamber_atrium");
                 }
                 if (spots[6] != Integer.MIN_VALUE) {
-                    s.runCommand("tp @p " + spots[6] + " " + (spots[7] + 6) + " " + (spots[8] - 7) + " 0 30");
+                    s.runCommand("tp @p " + spots[6] + " " + (spots[7] + 2) + " " + (spots[8] - 8) + " 0 8");
                     ctx.waitTicks(80);
                     sp.getClientWorld().waitForChunksRender();
                     ctx.takeScreenshot("chamber_room");
@@ -121,6 +122,9 @@ public class SovereignClientTest implements FabricClientGameTest {
                     ctx.waitTicks(100);
                     sp.getClientWorld().waitForChunksRender();
                     ctx.takeScreenshot("chamber_arena");
+                    s.runCommand("tp @p " + spots[3] + " " + (spots[4] + 7) + " " + (spots[5] - 9) + " 0 5");
+                    ctx.waitTicks(40);
+                    ctx.takeScreenshot("chamber_arena_close");
                 }
             }
         }
