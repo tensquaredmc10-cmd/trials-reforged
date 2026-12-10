@@ -81,6 +81,7 @@ public final class SelfTest {
         for (int i = 0; i < ys.length; i++) maps[i] = new BufferedImage(R * 2, R * 2, BufferedImage.TYPE_INT_RGB);
         int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE, minY = 999, maxY = -999;
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        java.util.Set<Block> sampled = new java.util.HashSet<>();
         for (int x = -R; x < R; x++) for (int z = -R; z < R; z++) {
             level.getChunk((ox + x) >> 4, (oz + z) >> 4);
             for (int y = -63; y <= 30; y++) {
@@ -96,6 +97,11 @@ public final class SelfTest {
                     minY = Math.min(minY, y); maxY = Math.max(maxY, y);
                 }
                 if (b == ModBlocks.SOVEREIGN_ALTAR) altar = p.immutable();
+                if ((b == Blocks.TRIAL_SPAWNER || b == Blocks.VAULT) && sampled.add(b)) {
+                    var be = level.getBlockEntity(p);
+                    if (be != null) out.append("sample ").append(key).append(": ").append(be.saveWithoutMetadata(level.registryAccess()).toString(), 0,
+                            Math.min(600, be.saveWithoutMetadata(level.registryAccess()).toString().length())).append('\n');
+                }
                 for (int i = 0; i < ys.length; i++) if (ys[i] == y) maps[i].setRGB(x + R, z + R, color(s, colors));
             }
         }
