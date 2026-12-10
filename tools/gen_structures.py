@@ -202,7 +202,7 @@ def alcove_north_wall(t, cx, y, zwall, p, ominous=True):
     vault(t, cx - 1, y + 1, zwall - 1, "north")
     if ominous:
         vault(t, cx + 1, y + 1, zwall - 1, "north", ominous=True)
-    t.set(cx, y + 3, zwall - 1, p["light"])
+    t.set(cx, y + 1, zwall - 1, "lantern[hanging=false,waterlogged=false]")  # not a bulb, so it never joins a bulb puzzle
     t.fill(cx - 2, y + 1, zwall - 3, cx + 2, y + 3, zwall - 3, gate("lock"))
 
 
@@ -354,7 +354,7 @@ def room_forge_pistons(wing, step):
         t.set(x, 1, D - 4, blk)
         t.set(x, 2, D - 4, "lever[face=floor,facing=north,powered=false]")
     alcove_north_wall(t, 14, 0, D - 1, p)
-    puzzle(t, 5, 0, 15, "LEVER_ORDER", radius=6)
+    puzzle(t, 9, 0, 15, "LEVER_ORDER", radius=7)
     chest(t, 2, 1, 2, "supply", "east")
     spawner(t, 16, 1, 3, wing, "husk")
     t.fill(8, 1, D - 1, 10, 3, D - 1, "air")
@@ -400,7 +400,7 @@ def room_forge_bulbs(wing, step):
             t.set(x, y, 3, "waxed_copper_bulb[lit=true,powered=false]")
     t.fill(6, 1, 2, 12, 5, 2, WARDED)
     t.fill(6, 1, 3, 6, 5, 3, p["trim"]); t.fill(12, 1, 3, 12, 5, 3, p["trim"])
-    puzzle(t, 9, 0, 4, "LIGHTS_OUT", radius=6)
+    puzzle(t, 9, 0, 9, "LIGHTS_OUT", radius=9)  # reaches the bulb wall and the vault gate
     t.fill(4, 1, 8, 6, 2, 10, p["pillar"]); t.fill(12, 1, 8, 14, 2, 10, p["pillar"])
     spawner(t, 5, 3, 9, wing, "husk")
     spawner(t, 13, 3, 9, wing, "cave_spider")
@@ -431,7 +431,7 @@ def room_flooded_cistern(wing, step):
     # inputs must be plain (unwaxed) bulbs so players can tell them apart from the displays
     for x in (3, 5, 13, 15):
         t.set(x, 4, 5, "weathered_copper_bulb[lit=false,powered=false]")
-    puzzle(t, 9, 3, 6, "BULB_CODE", radius=7)
+    puzzle(t, 9, 3, 9, "BULB_CODE", radius=8)
     t.fill(4, 1, 10, 6, 3, 12, p["floor"]); spawner(t, 5, 4, 11, wing, "drowned")
     t.fill(12, 1, 10, 14, 3, 12, p["floor"]); spawner(t, 13, 4, 11, wing, "bogged")
     alcove_north_wall(t, 14, 0, D - 1, p)
@@ -459,7 +459,7 @@ def room_flooded_sluice(wing, step):
         x = 7 + i * 2 - 1
         t.set(x, 1, 10, blk)
         t.set(x, 2, 10, "lever[face=floor,facing=north,powered=false]")
-    puzzle(t, 9, 0, 10, "LEVER_ORDER", radius=6)
+    puzzle(t, 9, 0, 10, "LEVER_ORDER", radius=8)
     spawner(t, 9, 1, 4, wing, "drowned")
     alcove_north_wall(t, 14, 0, D - 1, p)
     t.jigsaw(9, 1, 0, "north_up")
@@ -555,7 +555,7 @@ def room_maze_lights(wing, step):
         for y in range(2, 5):
             t.set(x, y, 3, "waxed_exposed_copper_bulb[lit=true,powered=false]")
     t.fill(6, 1, 2, 11, 5, 2, WARDED)
-    puzzle(t, 9, 0, 4, "LIGHTS_OUT", radius=6)
+    puzzle(t, 9, 0, 9, "LIGHTS_OUT", radius=9)
     r = random.Random(step * 31 + 5)
     for _ in range(18):
         x, z = r.randrange(2, W - 2), r.randrange(6, D - 5)

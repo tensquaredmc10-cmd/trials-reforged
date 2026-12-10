@@ -17,19 +17,23 @@ public class SovereignClientTest implements FabricClientGameTest {
                 .adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
             sp.getClientWorld().waitForChunksRender();
             TestServerContext s = sp.getServer();
+            s.runCommand("gamerule sendCommandFeedback false");
             s.runCommand("gamerule doDaylightCycle false");
             s.runCommand("time set noon");
             s.runCommand("weather clear");
             s.runCommand("execute as @p at @s run fill ~-8 ~-1 ~2 ~8 ~-1 ~16 minecraft:polished_tuff");
             s.runCommand("execute as @p at @s run fill ~-8 ~ ~2 ~8 ~10 ~16 minecraft:air");
-            s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 5");
+            s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 25");
             String[] blocks = {"wing_core", "sovereign_altar", "trial_gate", "wind_vent", "brittle_tuff", "cracked_tuff_bricks",
                     "warded_tuff_bricks", "sovereign_seal", "ambient_emitter", "ambush_trigger"};
             for (int i = 0; i < blocks.length; i++)
                 s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~4 trialsreforged:" + blocks[i]);
             ctx.waitTicks(40);
             ctx.takeScreenshot("blocks");
-            s.runCommand("execute as @p at @s run summon trialsreforged:trial_sovereign ~ ~ ~11");
+            for (int i = 0; i < blocks.length; i++)
+                s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~5 minecraft:air");
+            s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -12");
+            s.runCommand("execute as @p at @s run summon trialsreforged:trial_sovereign ~ ~ ~10");
             ctx.waitTicks(30);
             ctx.takeScreenshot("sovereign_awaken");
             ctx.waitTicks(80);
