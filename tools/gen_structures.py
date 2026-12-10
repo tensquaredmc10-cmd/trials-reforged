@@ -927,9 +927,15 @@ def hall(wing, step, variant):
             if i < 3: t.fill(1, 1, z, 7, 3 - i, z, p["floor"])
             t.fill(1, 4 - i, z, 7, 4 - i, z, "tuff_brick_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]")
     else:
-        # side doors (west and east), and low ledges along the walls between them
-        t.fill(0, 1, 3, 0, 3, 5, "air")
-        t.fill(8, 1, 3, 8, 3, 5, "air")
+        # side doors (west and east), and low ledges along the walls between them. A room is 19 wide, so the slices
+        # either side of a room's door get no door on that side (their side rooms would take the room's space).
+        room = ROOM_STEPS.get(step)
+        door = {}
+        for side in ("w", "e"):
+            near = [ROOM_STEPS.get(k) for k in (step - 1, step + 1)]
+            door[side] = (room and room[1] == side) or not any(r and r[1] == side for r in near)
+        if door["w"]: t.fill(0, 1, 3, 0, 3, 5, "air")
+        if door["e"]: t.fill(8, 1, 3, 8, 3, 5, "air")
         for x in (1, 7):
             for z in (1, 7):
                 t.set(x, 1, z, "polished_tuff_slab[type=bottom,waterlogged=false]")
@@ -949,11 +955,10 @@ def hall(wing, step, variant):
         elif variant == "flooded" and wing == "flooded":
             for x in (1, 2, 6, 7):
                 t.fill(x, 0, 1, x, 0, 7, "water[level=0]")
-        room = ROOM_STEPS.get(step)
         west = f"{NS}:{wing}/room_{room[0]}" if room and room[1] == "w" else f"{NS}:{wing}/side"
         east = f"{NS}:{wing}/room_{room[0]}" if room and room[1] == "e" else f"{NS}:{wing}/side"
-        t.jigsaw(0, 1, 4, "west_up", pool=west, priority=6 if room and room[1] == "w" else 0)
-        t.jigsaw(8, 1, 4, "east_up", pool=east, priority=6 if room and room[1] == "e" else 0)
+        if door["w"]: t.jigsaw(0, 1, 4, "west_up", pool=west, priority=6 if room and room[1] == "w" else 0)
+        if door["e"]: t.jigsaw(8, 1, 4, "east_up", pool=east, priority=6 if room and room[1] == "e" else 0)
     t.set(4, H - 1, 4, p["light"])
     t.set(4, H - 1, 2, emitter(THEME[wing]))
     t.jigsaw(4, entry_y, 0, "north_up")
