@@ -169,6 +169,7 @@ public class SovereignClientTest implements FabricClientGameTest {
                 ctx.waitTicks(20);
                 ctx.takeScreenshot(roomNames[i] + "_back");
             }
+            flythrough(ctx, sp, s);
             if (spots.length == 13) {
                 if (spots[9] != Integer.MIN_VALUE) {
                     int vx = spots[9], vz = spots[11];
@@ -213,5 +214,87 @@ public class SovereignClientTest implements FabricClientGameTest {
                 }
             }
         }
+    }
+
+    /** A walk from the atrium down the Copper Forge hallway to its wing core, then a slow orbit round the Sovereign. Frames: fly_NNNN. */
+    private static void flythrough(ClientGameTestContext ctx, TestSingleplayerContext sp, TestServerContext s) {
+        double[] path = s.computeOnServer(server -> {
+            var level = server.overworld();
+            var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                    .getOrThrow(com.trialsreforged.chamber.Chambers.STRUCTURE);
+            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                    net.minecraft.core.HolderSet.direct(holder), net.minecraft.core.BlockPos.ZERO, 100, false);
+            if (found == null) return new double[0];
+            var bp = found.getFirst();
+            var start = level.getChunk(bp.getX() >> 4, bp.getZ() >> 4).getStartForStructure(holder.value());
+            if (start == null) return new double[0];
+            java.util.List<double[]> pts = new java.util.ArrayList<>();
+            double[] arena = null;
+            java.util.Map<Integer, double[]> halls = new java.util.TreeMap<>();
+            double[] core = null, atrium = null;
+            for (var piece : start.getPieces()) {
+                String n = piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe ? pe.getElement().toString() : "";
+                var b = piece.getBoundingBox();
+                double[] c = {b.getCenter().getX() + 0.5, b.minY() + 1, b.getCenter().getZ() + 0.5};
+                if (n.contains("atrium")) atrium = c;
+                else if (n.contains("arena")) arena = new double[]{c[0], b.minY() + 5, c[2]};
+                else if (n.contains("forge/core")) core = c;
+                else if (n.contains("forge/hall_")) {
+                    int k = n.indexOf("_s", n.indexOf("forge/hall_"));
+                    try { halls.put(Integer.parseInt(n.substring(k + 2, k + 3)), c); } catch (Exception ignored) {}
+                }
+            }
+            if (atrium == null || core == null) return new double[0];
+            pts.add(atrium);
+            pts.addAll(halls.values());
+            pts.add(core);
+            double[] out = new double[pts.size() * 3 + 3];
+            for (int i = 0; i < pts.size(); i++) System.arraycopy(pts.get(i), 0, out, i * 3, 3);
+            if (arena != null) System.arraycopy(arena, 0, out, pts.size() * 3, 3);
+            else java.util.Arrays.fill(out, pts.size() * 3, out.length, Double.NaN);
+            return out;
+        });
+        if (path.length < 9) return;
+        ctx.runOnClient(mc -> { mc.options.hideGui = true; if (mc.player != null) mc.player.getAbilities().flying = true; });
+        int n = path.length / 3 - 1;   // walk waypoints (the last triple is the arena)
+        // prime the chunks along the route
+        for (int i = 0; i < n; i++) {
+            s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f", path[i * 3], path[i * 3 + 1], path[i * 3 + 2]));
+            ctx.waitTicks(20);
+        }
+        sp.getClientWorld().waitForChunksRender();
+        int frame = 0;
+        double step = 0.45;
+        float yaw = 0;
+        for (int i = 0; i < n - 1; i++) {
+            double x0 = path[i * 3], y0 = path[i * 3 + 1], z0 = path[i * 3 + 2];
+            double x1 = path[i * 3 + 3], y1 = path[i * 3 + 4], z1 = path[i * 3 + 5];
+            double len = Math.sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0));
+            int steps = Math.max(1, (int) (len / step));
+            float want = (float) Math.toDegrees(Math.atan2(-(x1 - x0), z1 - z0));
+            for (int k = 0; k < steps; k++) {
+                double t = k / (double) steps;
+                float d = ((want - yaw) % 360 + 540) % 360 - 180;
+                yaw += d * 0.18f;
+                s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f 4", x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, yaw));
+                ctx.waitTicks(1);
+                ctx.takeScreenshot(String.format("fly_%04d", frame++));
+            }
+        }
+        if (Double.isNaN(path[n * 3])) return;
+        double ax = path[n * 3], ay = path[n * 3 + 1], az = path[n * 3 + 2];
+        s.runCommand(String.format(java.util.Locale.ROOT, "summon trialsreforged:trial_sovereign %.2f %.2f %.2f {Rotation:[180f,0f]}", ax, ay - 4, az));
+        s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f", ax, ay + 2, az - 11));
+        ctx.waitTicks(80);
+        sp.getClientWorld().waitForChunksRender();
+        for (int k = 0; k < 120; k++) {
+            double a = Math.PI + k * (Math.PI * 1.2 / 120);
+            double px = ax + Math.sin(a) * 10.5, pz = az + Math.cos(a) * 10.5;
+            float yw = (float) Math.toDegrees(Math.atan2(-(ax - px), az - pz));
+            s.runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f 8", px, ay + 1.5, pz, yw));
+            ctx.waitTicks(1);
+            ctx.takeScreenshot(String.format("fly_%04d", frame++));
+        }
+        s.runCommand("kill @e[type=trialsreforged:trial_sovereign]");
     }
 }

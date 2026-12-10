@@ -55,7 +55,7 @@ jobs:
           # software rendering sometimes misses the world-load timeout: try up to three times
           for attempt in 1 2 3; do
             rm -rf build/clientgametest/screenshots
-            timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientgametest ${{ steps.v.outputs.args }} > client.log 2>&1 || true
+            timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientgametest ${{ steps.v.outputs.args }} > client.log 2>&1 || true
             ls build/clientgametest/screenshots/*sovereign_death* >/dev/null 2>&1 && break
             echo "client test attempt $attempt did not finish"
           done
@@ -67,7 +67,7 @@ jobs:
           mkdir /tmp/log && cp build.log /tmp/log/build.log
           cp selftest.log /tmp/log/ 2>/dev/null || true
           cp build/selftest/selftest_result.txt build/selftest/slice_*.png /tmp/log/ 2>/dev/null || true
-          cp build/clientgametest/screenshots/*.png /tmp/log/ 2>/dev/null || true
+          find build/clientgametest/screenshots -name "*.png" ! -name "*fly_*" -exec cp {} /tmp/log/ \; 2>/dev/null || true
           grep -i "geckolib\|trialsreforged\|error\|exception" client.log 2>/dev/null | grep -v "^\s*at " | head -300 > /tmp/log/client_errors.txt || true
           grep -i "error\|exception\|failed to\|couldn't" selftest.log 2>/dev/null | grep -iv "selftest\|\[STDERR\]: *at " | head -200 > /tmp/log/selftest_errors.txt || true
           grep -n "error:\|warning: \[removal\]\|FAILURE\|What went wrong" -A3 build.log | head -400 > /tmp/log/errors.txt || true
@@ -75,6 +75,15 @@ jobs:
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git add . && git commit -qm "build log for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-log
+
+      - name: Upload the flythrough frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flythrough
+          path: build/clientgametest/screenshots/*fly_*.png
+          if-no-files-found: ignore
+          retention-days: 3
 
       - uses: actions/upload-artifact@v4
         with:
