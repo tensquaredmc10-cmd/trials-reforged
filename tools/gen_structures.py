@@ -355,6 +355,105 @@ def dress(t, theme):
         t.set(x, 1, z, "polished_tuff")
         for yy in range(2, h - 2):
             t.set(x, yy, z, chis_cu if yy == h // 2 else "chiseled_tuff_bricks")
+        # a decorated pot beside some pilasters (Not Enough Trials-style corridors lined with pots)
+        if rnd.random() < 0.45:
+            for (a, b) in ((dz, dx), (-dz, -dx)):
+                px, pz = x + a, z + b
+                face = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}[(dx, dz)]
+                if 1 <= px < w - 1 and 1 <= pz < d - 1 and _is(t.get(px, 1, pz), "air") and _is(t.get(px + dx, 1, pz + dz), "air") \
+                        and not _is(t.get(px, 0, pz), "air", "water") and "brittle" not in t.get(px, 0, pz):
+                    t.set(px, 1, pz, f"decorated_pot[facing={face},cracked=false,waterlogged=false]")
+                    break
+    dress_shape(t, theme, rnd)
+
+
+def _shell_like(state, theme):
+    """Plain dressing blocks we may restyle again (never mechanisms)."""
+    p = PAL[theme]
+    return _is(state, p["wall"], "polished_tuff", "chiseled_tuff", "chiseled_tuff_bricks", "tuff", "cobbled_deepslate",
+               p["trim"], GRATE[theme], CHISELED_COPPER[theme])
+
+
+def dress_shape(t, theme, rnd):
+    """Second pass: shape, so rooms stop reading as boxes. Chamfered corners, framed doorways, a gear relief in the
+    big walls, a stepped (coffered) ceiling edge, and hanging chains with lanterns in rooms with open air to spare."""
+    p = PAL[theme]
+    w, h, d = t.w, t.h, t.d
+    trim = p["trim"]
+    chis_cu = CHISELED_COPPER[theme]
+    has_vents = any(st.startswith(f"{NS}:wind_vent") for (st, _) in t.blocks.values())
+
+    # ---- chamfered corners: the floor plan becomes an octagon (only where the whole column is empty)
+    if min(w, d) >= 11 and h >= 7:
+        for (cx0, cz0, sx, sz) in ((1, 1, 1, 1), (w - 2, 1, -1, 1), (1, d - 2, 1, -1), (w - 2, d - 2, -1, -1)):
+            for (a, b) in ((1, 0), (0, 1), (1, 1), (2, 0), (0, 2)):
+                x, z = cx0 + sx * a, cz0 + sz * b
+                col = [t.get(x, y, z) for y in range(1, h - 1)]
+                if all(_is(c, "air") or "stairs" in c or c == trim for c in col) and not _is(t.get(x, 0, z), "air", "water"):
+                    for y in range(1, h - 1):
+                        if y == 1:
+                            st = "polished_tuff"
+                        elif y == h - 2:
+                            st = "polished_tuff"
+                        elif (a, b) == (1, 1):
+                            st = chis_cu if y == h // 2 else "chiseled_tuff_bricks"
+                        else:
+                            st = p["wall"]
+                        t.set(x, y, z, st)
+
+    # ---- framed doorways: copper jambs and a chiseled copper keystone round every opening in the outer wall
+    def on_wall(x, z):
+        return x in (0, w - 1) or z in (0, d - 1)
+
+    openings = [(x, y, z) for (x, y, z), (st, nbt) in list(t.blocks.items())
+                if on_wall(x, z) and 1 <= y < h - 1 and (_is(st, "air") or "jigsaw" in st)]
+    for (x, y, z) in openings:
+        along = [(1, 0), (-1, 0)] if z in (0, d - 1) else [(0, 1), (0, -1)]
+        for (a, b) in along:
+            nx, nz = x + a, z + b
+            if 0 <= nx < w and 0 <= nz < d and on_wall(nx, nz) and _shell_like(t.get(nx, y, nz), theme):
+                t.blocks[(nx, y, nz)] = ("waxed_oxidized_cut_copper" if theme in ("wind", "arena") else trim, None)
+        if _shell_like(t.get(x, y + 1, z), theme) and on_wall(x, z):
+            t.blocks[(x, y + 1, z)] = (chis_cu, None)
+
+    # ---- gear reliefs in tall walls: a copper ring with a chiseled hub and four grate teeth (original motif)
+    if h >= 13:
+        ring = [(0, 1), (0, 2), (0, 3), (4, 1), (4, 2), (4, 3), (1, 0), (2, 0), (3, 0), (1, 4), (2, 4), (3, 4)]
+        teeth = [(2, -1), (2, 5), (-1, 2), (5, 2)]
+        for side in ("n", "s", "w", "e"):
+            span = w if side in ("n", "s") else d
+            for bay in range(0, span, 12):
+                u0 = bay + 4
+                if u0 + 4 >= span - 1:
+                    continue
+                y0 = 6
+
+                def cell(du, dy):
+                    u = u0 + du
+                    if side == "n": return (u, y0 + dy, 0)
+                    if side == "s": return (u, y0 + dy, d - 1)
+                    if side == "w": return (0, y0 + dy, u)
+                    return (w - 1, y0 + dy, u)
+                cells = [cell(du, dy) for du in range(-1, 6) for dy in range(-1, 6)]
+                if not all(0 < c[1] < h - 2 and _shell_like(t.get(*c), theme) for c in cells):
+                    continue
+                for du in range(0, 5):
+                    for dy in range(0, 5):
+                        t.set(*cell(du, dy), "polished_tuff")
+                for (du, dy) in ring:
+                    t.set(*cell(du, dy), trim)
+                for (du, dy) in teeth:
+                    t.set(*cell(du, dy), f"{GRATE[theme]}[waterlogged=false]")
+                t.set(*cell(2, 2), chis_cu)
+
+    # ---- hanging chains and lanterns where there's open air (not in wind-vent parkour rooms)
+    if not has_vents and min(w, d) >= 15 and h >= 10:
+        for (x, z) in ((5, 5), (w - 6, 5), (5, d - 6), (w - 6, d - 6)):
+            col = [t.get(x, y, z) for y in range(1, h - 1)]
+            if all(_is(c, "air") for c in col):
+                for y in range(h - 2, h - 4, -1):
+                    t.set(x, y, z, "chain[axis=y,waterlogged=false]")
+                t.set(x, h - 4, z, "lantern[hanging=true,waterlogged=false]")
 
 
 def room_shell(t, theme, door_n=None, door_s=None, door_w=True, door_e=True, floor_y=0):
