@@ -56,6 +56,10 @@ public final class SelfTest {
                 ox = found.getFirst().getX();
                 oz = found.getFirst().getZ();
                 chamberId = new net.minecraft.world.level.ChunkPos(found.getFirst()).toLong();
+                // keep the atrium and arena area loaded so the steam vent ruin gets built and the boss keeps ticking
+                for (int cx = (ox >> 4) - 8; cx <= (ox >> 4) + 8; cx++)
+                    for (int cz = (oz >> 4) - 8; cz <= (oz >> 4) + 8; cz++)
+                        level.setChunkForced(cx, cz, true);
                 out.append("located chamber at ").append(ox).append(", ").append(oz).append('\n');
                 var chunk = level.getChunk(ox >> 4, oz >> 4);
                 var start = chunk.getStartForStructure(holder.value());
@@ -138,7 +142,13 @@ public final class SelfTest {
             ServerLevel level = server.overworld();
             boolean vent = com.trialsreforged.chamber.ChamberData.get(level).ventBuilt(chamberId);
             out.append("steam vent ruin built: ").append(vent).append('\n');
-            var bosses = level.getEntitiesOfClass(TrialSovereign.class, new net.minecraft.world.phys.AABB(BlockPos.ZERO).inflate(30_000_000));
+            if (altar != null) {
+                int vents = 0;
+                for (BlockPos q : BlockPos.betweenClosed(altar.offset(-130, 0, -130).atY(-10), altar.offset(130, 0, 130).atY(140)))
+                    if (level.isLoaded(q) && level.getBlockState(q).is(ModBlocks.STEAM_VENT)) vents++;
+                out.append("steam vent blocks found: ").append(vents).append('\n');
+            }
+            var bosses = level.getEntitiesOfClass(TrialSovereign.class, new net.minecraft.world.phys.AABB(altar == null ? BlockPos.ZERO : altar).inflate(64));
             for (TrialSovereign b : bosses)
                 out.append("boss state=").append(b.animState()).append(" phase=").append(b.phase()).append(" hp=").append(b.getHealth()).append('/').append(b.getMaxHealth()).append('\n');
             var compass = com.trialsreforged.finding.ChamberFinder.nearestUnexplored(level, BlockPos.ZERO);

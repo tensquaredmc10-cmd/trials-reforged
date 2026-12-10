@@ -38,7 +38,7 @@ public class SovereignClientTest implements FabricClientGameTest {
             s.runCommand("execute as @p at @s run tp @s ~-0.5 ~2.2 ~-1 0 30");
             ctx.waitTicks(40);
             ctx.takeScreenshot("blocks");
-            s.runCommand("execute as @p at @s run tp @s ~0.5 ~-2.2 ~1 0 25");
+            s.runCommand("execute as @p at @s run tp @s ~0.5 ~ ~1 0 25");  // (the player has dropped back to the floor by now)
             for (int i = 0; i < blocks.length; i++)
                 s.runCommand("execute as @p at @s run setblock ~" + (i - 6) + " ~ ~4 minecraft:air");
             s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -12");
@@ -116,7 +116,7 @@ public class SovereignClientTest implements FabricClientGameTest {
                 var bp = found.getFirst();
                 var start = level.getChunk(bp.getX() >> 4, bp.getZ() >> 4).getStartForStructure(holder.value());
                 if (start == null) return new int[0];
-                int[] out = new int[9];
+                int[] out = new int[13];
                 java.util.Arrays.fill(out, Integer.MIN_VALUE);
                 for (var piece : start.getPieces()) {
                     String n = piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe ? pe.getElement().toString() : "";
@@ -124,11 +124,31 @@ public class SovereignClientTest implements FabricClientGameTest {
                     int slot = n.contains("atrium") ? 0 : n.contains("arena") ? 3 : (n.contains("room_") && out[6] == Integer.MIN_VALUE) ? 6 : -1;
                     if (slot >= 0 && out[slot] == Integer.MIN_VALUE) {
                         out[slot] = b.getCenter().getX(); out[slot + 1] = b.minY(); out[slot + 2] = b.getCenter().getZ();
+                        if (slot == 0) {   // where the steam vent ruin goes: above the atrium's north balcony
+                            int vx = b.minX() + 10, vz = b.minZ() + 2;
+                            level.getChunk(vx >> 4, vz >> 4);
+                            out[9] = vx; out[10] = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, vx, vz);
+                            out[11] = vz; out[12] = b.minY();
+                        }
                     }
                 }
                 return out;
             });
-            if (spots.length == 9) {
+            if (spots.length == 13) {
+                if (spots[9] != Integer.MIN_VALUE) {
+                    int vx = spots[9], vy = spots[10], vz = spots[11];
+                    s.runCommand("tp @p " + (vx + 11) + " " + (vy + 7) + " " + (vz + 11) + " 135 22");
+                    ctx.waitTicks(140);
+                    sp.getClientWorld().waitForChunksRender();
+                    ctx.takeScreenshot("steam_vent_ruin");
+                    s.runCommand("tp @p " + vx + ".5 " + (vy + 3) + " " + (vz + 3) + ".5 180 72");
+                    ctx.waitTicks(30);
+                    ctx.takeScreenshot("vent_shaft");
+                    s.runCommand("tp @p " + vx + ".5 " + (spots[12] + 10) + " " + (vz + 7) + ".5 180 -35");
+                    ctx.waitTicks(60);
+                    sp.getClientWorld().waitForChunksRender();
+                    ctx.takeScreenshot("atrium_ladder");
+                }
                 if (spots[0] != Integer.MIN_VALUE) {
                     s.runCommand("tp @p " + (spots[0] - 13) + " " + (spots[1] + 3) + " " + (spots[2] - 13) + " -45 8");
                     ctx.waitTicks(100);

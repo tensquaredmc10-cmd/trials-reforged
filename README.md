@@ -1,12 +1,14 @@
 # Trials Reforged
 
-A Fabric mod for **Minecraft 1.21.11** (mod id `trialsreforged`). It swaps the vanilla Trial Chamber for a much bigger one with four themed wings, puzzles, traps, secret rooms and a boss: **the Trial Sovereign**.
+A Fabric mod for **Minecraft 1.21.11** (mod id `trialsreforged`). It swaps the vanilla Trial Chamber for a much bigger one with four themed wings, puzzles, traps, secret rooms and a boss: **the Trial Sovereign**, a five-block steampunk war mech.
+
+Design notes on the mods that inspired it (inspiration only, nothing copied) are in [`docs/REFERENCES.md`](docs/REFERENCES.md).
 
 Every vanilla loot table is left untouched. What changes is how you earn the loot.
 
-It's a standalone add-on that runs alongside **Untraceable SMP** (`fracture`), which is listed as an optional `suggests` dependency. This mod adds no mixins at all (not on Untraceable SMP, and not on vanilla either). It doesn't touch Untraceable SMP's structures, worldgen, story, quests, bots or PvP tiers. It also adds no End Crystals, no Respawn Anchors, and nothing that works like them. Wave mobs spawn with the `TRIAL_SPAWNER` reason, so Untraceable SMP's natural-mob limiter leaves them alone.
+It's a standalone add-on that runs alongside **Untraceable SMP** (`fracture`), which is listed as an optional `suggests` dependency. This mod adds no mixins at all (not on Untraceable SMP, and not on vanilla either). It doesn't touch Untraceable SMP's structures, worldgen, story, quests, bots or PvP tiers, and nothing in it needs villagers, trading or cartographers. It also adds no End Crystals, no Respawn Anchors, and nothing that works like them. When both mods are installed, the only extra is a pair of server-wide announcements (a chamber found, the Sovereign dethroned); `untraceableHooks: false` turns them off. Wave mobs spawn with the `TRIAL_SPAWNER` reason, so Untraceable SMP's natural-mob limiter leaves them alone.
 
-* Java 21 bytecode, Fabric Loader + Fabric API, Mojang official mappings, GeckoLib 5 (boss only).
+* Java 21 bytecode, Fabric Loader + Fabric API, Mojang official mappings, GeckoLib 5 (the boss and its drones).
 * GitHub Actions builds every push, runs an in-game self test on a real server, and publishes the jar as a release.
 
 ---
@@ -17,10 +19,11 @@ It's a standalone add-on that runs alongside **Untraceable SMP** (`fracture`), w
 trials-reforged/
 ├── .github/workflows/build.yml          CI: build, real-server self test, release; logs + slice maps -> ci-log branch
 ├── build.gradle  settings.gradle  gradle.properties  gradlew  gradle/wrapper/
-├── blockbench/trial_sovereign.bbmodel   editable Blockbench project (GeckoLib animated model)
+├── docs/REFERENCES.md                   design notes on the reference mods (inspiration only)
+├── blockbench/                          trial_sovereign.bbmodel, clockwork_drone.bbmodel (GeckoLib animated models, per-face UV)
 ├── tools/
 │   ├── gen_structures.py                every structure .nbt, jigsaw pool, worldgen JSON, spawner config, size/rarity packs
-│   ├── make_sovereign.py                boss model/animations/texture (+ the .bbmodel)
+│   ├── make_sovereign.py                boss + drone models, animations, 128x128 atlas, glowmasks, overdrive texture (+ the .bbmodels)
 │   ├── make_assets.py                   block textures, models, blockstates, lang, sounds.json, advancements, icon
 │   └── make_audio.py                    every sound effect + the industrial-metal boss theme (.ogg)
 └── src/
@@ -36,15 +39,22 @@ trials-reforged/
     │   │   ├── BrittleTuffBlock             collapsing floor that grows back
     │   │   ├── WindVentBlock(+Entity)       wind-tunnel parkour
     │   │   ├── AmbushTriggerBlock(+Entity)  ambush corridors
-    │   │   └── AmbientEmitterBlock          particles + chamber hum (client only)
+    │   │   ├── AmbientEmitterBlock          particles + chamber hum (client only)
+    │   │   ├── MoltenGrateBlock             the arena's phase-2 floor: burns, never destroys items
+    │   │   └── SteamVentBlock               always-visible steam plume + hiss, light scald
     │   ├── chamber/                     ChamberData (saved progress), Chambers (locate), WingType
     │   ├── rules/ChamberRules.java      vault/ominous gating, Heavy Core rule, omen pause, no-one-shot, traps-never-kill
-    │   ├── entity/TrialSovereign.java   the boss (GeckoLib)
+    │   ├── entity/                      TrialSovereign (the mech), ClockworkDrone, ShakeHub (camera-shake hand-off)
+    │   ├── finding/                     ChamberFinder (vents, compass, maps, exploration), SteamVentRuin
+    │   ├── compat/UntraceableHooks.java optional announcements when Untraceable SMP is installed
     │   ├── command/TRCommands.java      /trialsreforged status | reset
     │   └── debug/SelfTest.java          CI-only (needs -Dtrialsreforged.selftest=true)
     ├── client/java/com/trialsreforged/client/
     │   ├── TrialsReforgedClient.java    renderers + render layers
-    │   ├── SovereignRenderer.java       GeckoLib renderer + glow layer
+    │   ├── SovereignRenderer.java       GeckoLib renderer + glow layer, eye tracking, shed armor, overdrive texture
+    │   ├── DroneRenderer.java           Clockwork Drone renderer
+    │   ├── SovereignHud.java            the brass boss bar (phase notches, VENTS OPEN / CORE EXPOSED)
+    │   ├── ScreenShake.java             camera shake from stomps and slams (config: screenShake)
     │   └── BossMusic.java               boss theme while it's alive, vanilla music paused
     └── main/resources/
         ├── fabric.mod.json
@@ -78,25 +88,35 @@ Each wing runs corridor → room → corridor → room → corridor → room →
 
 **Loot.** Every table stays vanilla. Only the way you get to it changes:
 
-* **Trial Keys** come only from clearing a wing's full wave sequence (3 waves, scaled for each player). Trial spawners only eject consumables.
+* **Trial Keys** come only from clearing a wing's full wave sequence (3 waves, scaled like a vanilla spawner for each extra player). Each clear drops one key for the team, and the wing can be run again after a 30-minute cooldown. Trial spawners only eject consumables.
 * **Vaults** sit behind puzzle gates, and the Wing Core room's vault opens when its waves are cleared. Vanilla's once-per-player rule still applies.
 * **Ominous vaults, ominous waves and ominous spawners** stay locked until *that chamber's* Sovereign falls. Inside a locked chamber your Trial Omen is paused, not lost, and you get it back when you leave.
 * **Heavy Core** comes only from the arena vault. Any other ominous vault re-rolls a Heavy Core from the same untouched vanilla table.
 * **Secret rooms** hold bonus vaults that use the same vanilla tables.
 
-**The Trial Sovereign** is a heavy copper knight riding a wind vortex, about 3x player height. Tuned for one player in good gear (about 5–10 minutes), with +60% health for each extra player.
+**Finding a chamber (no villagers).**
 
-* **Phase 1 (100–60%)**: overhead slam, wind-gust volleys you can dodge, summoned breezes.
-* **Phase 2 (60–25%)**: part of the floor collapses into a shallow pit (with ladders), plus vortex pulls and copper lightning rods. Its armor is sealed, so it only takes damage while stunned. To stun it:
-  * hit it with a wind charge while it winds up a vortex,
-  * lure it next to a rod when the rod strikes,
-  * or let it overheat after three big attacks.
-* **Phase 3 (<25%)**: enraged, faster attacks, a mace-style leaping ground smash (full damage only dead centre), and a wind wall that shrinks the arena.
+* **Steam Vents.** Above every chamber stands a ruined platform of copper pipes with steam vents on it. The tall chimney's plume is drawn like signal-fire smoke, so you can spot it from far away, and the vents hiss. A lined, lit ladder shaft drops straight down from the platform through the atrium ceiling onto its balcony. Standing on a vent scalds a little. (No vent is built when the spot is under water.)
+* **Cave exposure.** Chambers aren't wrapped in a stone shell any more, so caves run right up against their walls and miners stumble into them.
+* **Resonance Compass.** Craft it from a compass, 4 copper blocks, 2 redstone blocks and 2 iron blocks. Hold it in either hand: it points at the nearest chamber that nobody has explored yet, and ticks faster and higher-pitched as you close in. Use it to re-aim straight away.
+* **Trial Maps.** Mineshaft, dungeon, ruined portal, shipwreck and buried treasure chests have a 10% chance of a Trial Map. It's added as a new pool; nothing that was already in those tables changes.
+* **Secret barrels.** Each secret room has a barrel with a Trial Map that leads on to the next chamber.
+* A chamber counts as **explored** once anyone stands in its atrium. Compasses and maps skip it from then on.
+* Chambers are rare: about 2,000 blocks apart by default (`spawnRarity`).
+
+**The Trial Sovereign** is a towering steampunk war mech, a little over five blocks tall: brass and copper armor plates, exposed gears that never stop turning, pistons on every joint, three smokestacks, a caged furnace core glowing in its chest, a single red eye that follows you, a huge piston hammer for a right arm and a wind-charge cannon for a left. It's built for players in full netherite: 600 health (+50% for each extra player) and heavy armor, about 5–10 minutes solo.
+
+* **Armor and weak points.** Hits to its armor do almost nothing. After every heavy attack its **back vents** blow open for a moment: hit it from behind. Every third heavy attack it **overheats**, the cage doors swing open, and its **furnace core** takes bonus damage from the front. A wind charge down the cannon (or into the vortex intake) while it winds up jams it the same way, and in phase 2 a lightning rod striking next to it shorts it out. The boss bar says `VENTS OPEN` or `CORE EXPOSED` while a window lasts.
+* **Phase 1 (100–65%)**: piston-hammer slams that send a shockwave rolling across the floor (jump it), wind-cannon volleys you can dodge, and Clockwork Drones (plus a breeze) launched from its back.
+* **Phase 2 (65–30%)**: its armor plates blow off and it walks faster. Three sectors of the arena floor turn into **molten grates** (they burn; they never destroy items), a **steam-vortex** pull, and **copper lightning rods** that call down strikes (no fire).
+* **Phase 3 (below 30%)**: **overdrive**. The core burns red. A charging **rush** (it staggers if it hits a wall), a leaping **ground-smash combo** into a hammer slam, **steam walls** that close in and shrink the arena, and shorter stun windows.
 * **Fairness rules**:
-  * every big attack has its own wind-up pose, sound and particles;
+  * every attack has its own wind-up pose, sound and particles;
   * one hit can't take more than 6% of its health;
   * a hit can't take a player in full diamond or netherite from 90%+ health to dead;
   * leave the arena and it resets to full health.
+* **Feel**: heavy metal footsteps, a grinding-gear roar, hissing steam, sparks and smoke, and camera shake on stomps and slams (`screenShake`).
+* **Death**: plates blow off, the core overloads in a blast (no block damage) and the machine collapses.
 * **On defeat**:
   * the arena vault unseals and drops one Ominous Trial Key;
   * ominous mode unlocks for that chamber;
@@ -106,9 +126,11 @@ Each wing runs corridor → room → corridor → room → corridor → room →
 **Config** (`config/trialsreforged.json`) covers:
 
 * `structureSize` (huge / large / normal)
-* `spawnRarity` (common / rare / very_rare)
-* `bossHealthMultiplier`, `bossDamageMultiplier`, `bossHealthPerExtraPlayer`, `bossMaxDamagePerHit`
-* `wavesPerWing`, `wingCooldownMinutes`, `extraMobsPerPlayer`
+* `spawnRarity` (common ≈ 550 blocks apart / rare ≈ 2,000 / very_rare ≈ 3,000)
+* `steamVents`, `steamVentScald`, `resonanceCompass`, `trialMaps`, `trialMapChance`
+* `bossHealthMultiplier`, `bossDamageMultiplier`, `bossHealthPerExtraPlayer` (0.5), `bossMaxDamagePerHit`, `bossLeashTicks`
+* `wavesPerWing` (3), `wingCooldownMinutes` (30, like a vanilla spawner), `extraMobsPerPlayer` (1, vanilla scaling)
+* `screenShake`, `untraceableHooks`
 * a `rules` block that turns each rule change on or off
 
 Size and rarity only affect newly generated chunks.
@@ -139,8 +161,10 @@ All templates come from `tools/gen_structures.py`. Edit the script and re-run it
   * ambush tile: `Wing`, `Count`
   * trial spawners: `normal_config` / `ominous_config` pointing at `data/trialsreforged/trial_spawner/...`
   * vaults: the vanilla `config`, with the vanilla reward tables and keys
-* Structure: jigsaw, `size` 20 (the maximum depth), `max_distance_from_center` 116 (the most the game allows with `encapsulate`, which adds a 12-block margin up to the 128 cap), start Y −30, `terrain_adaptation: encapsulate`, vanilla trial chamber biomes. Vanilla's own chamber uses the same caps, so the extra size comes from bigger rooms, the climbing and sinking wings, side branches on every room, and the arena far below.
-* Placement: overrides `minecraft:trial_chambers` (same salt), spacing 48 / separation 20 by default (vanilla is 34 / 12). Trial explorer maps point at the new chambers, and the vanilla "Minecraft: Trial(s) Edition" advancement triggers inside them.
+* Structure: jigsaw, `size` 20 (the maximum depth), `max_distance_from_center` 116, start Y −30, `terrain_adaptation: beard_thin` (no stone shell, so caves expose it; the pieces' own walls keep water and lava out), vanilla trial chamber biomes.
+* Secret side rooms each hold a barrel with `trialsreforged:chests/secret_barrel` (a Trial Map via vanilla's `exploration_map` function, plus a few supplies). `trialsreforged:inject/trial_map` is the map pool that's added to vanilla chests.
+* The steam vent ruin isn't a template: `finding/SteamVentRuin.java` builds it once, when the chamber's start chunk loads, above the atrium's north balcony (local x 9–11, z 1–3), which is clear of the lifts, chests and doors for every rotation. Vanilla's own chamber uses the same caps, so the extra size comes from bigger rooms, the climbing and sinking wings, side branches on every room, and the arena far below.
+* Placement: overrides `minecraft:trial_chambers` (same salt), spacing 120 / separation 48 by default (vanilla is 34 / 12; `very_rare` is 180 / 72). Trial explorer maps point at the new chambers, and the vanilla "Minecraft: Trial(s) Edition" advancement triggers inside them.
 
 ---
 
@@ -173,6 +197,13 @@ python3 tools/make_assets.py              # block assets, lang, sounds.json, adv
 python3 tools/make_audio.py               # sounds + music
 ```
 
+**Boss model and texture plan** (all generated by `tools/make_sovereign.py`, editable in Blockbench):
+
+* **Bones** (37): `root → hips → thigh/shin/foot ×2` (shin pistons pump while walking), `torso` with `waist_gear`, the `core` (pulses), `door_left/right` (the furnace cage, swing open when stunned), `vent_flap_left/right` (back vents), three smokestacks with `cap_*` bones that puff, `neck → head` (turns to track you), `pauldron_*`, `thigh_plate_*` and `back_plate` (blown off in phase 2), `shoulder_* → arm_* → forearm_*`, the `hammer_ram` and the `cannon_drum`.
+* **Two controllers**: `main` (idle, walk, awaken, hammer_tell/hammer, cannon_tell/cannon, summon, vortex_tell/vortex, rods, stun_start/stunned, vent, phase_shift, overdrive, rush_tell/rush, smash_tell/smash_air/smash, death) and `machinery`, which keeps the gears spinning, stacks puffing and core pulsing all the time (`machinery`, `machinery_overdrive`, `machinery_death`).
+* **Texture**: a 128x128 pixel-art atlas. Each material is painted once as a tile (riveted brass, worn brass, copper with verdigris creeping from the seams, blackened-iron armor with brass trim, smokestack with soot, pipes, piston rods, cut-out gears, the furnace cage, the molten core, the eye, louvred vents, the hammer face, the cannon muzzle) and every face samples its material's tile through per-face UVs. `_glowmask.png` keeps the core, eye, vents, muzzle and hammer rim bright in the dark; `trial_sovereign_overdrive.png` re-paints the core red for phase 3.
+* `PREVIEW=out.png python3 tools/make_sovereign.py` renders preview sheets (rest pose and several attack poses) without starting the game.
+
 **Editing the boss in Blockbench:**
 
 1. Open `blockbench/trial_sovereign.bbmodel` in Blockbench with the GeckoLib plugin.
@@ -186,3 +217,4 @@ python3 tools/make_audio.py               # sounds + music
 * `/locate structure trialsreforged:reforged_trial_chambers`
 * `/trialsreforged status`
 * `/trialsreforged reset` (ops)
+* `/trialsreforged sovereign phase2 | phase3 | stun | vent` (ops, for testing the fight)
