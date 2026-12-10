@@ -56,6 +56,15 @@ public final class SelfTest {
                 ox = found.getFirst().getX();
                 oz = found.getFirst().getZ();
                 out.append("located chamber at ").append(ox).append(", ").append(oz).append('\n');
+                var chunk = level.getChunk(ox >> 4, oz >> 4);
+                var start = chunk.getStartForStructure(holder.value());
+                if (start != null) {
+                    out.append("pieces: ").append(start.getPieces().size()).append('\n');
+                    for (var piece : start.getPieces()) {
+                        String name = piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe ? pe.getElement().toString() : piece.getClass().getSimpleName();
+                        out.append("  ").append(name).append(" ").append(piece.getBoundingBox()).append('\n');
+                    }
+                }
             } else {
                 out.append("locate found nothing within 100 chunks\n");
                 failed = true;
