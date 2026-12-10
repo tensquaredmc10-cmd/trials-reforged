@@ -38,7 +38,10 @@ final class SteamVentRuin {
         int wallZ = atrium.minZ();                             // the atrium's north wall plane: the ladder's backing
         int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz);
         int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, cx, cz);
-        if (top > floor + 1) return;                           // under water: no vent (the compass and maps still work)
+        if (top > floor + 1) {                                 // under water: no vent (the compass and maps still work)
+            com.trialsreforged.TrialsReforged.LOG.info("No steam vent above the chamber at {} {}: it's under water", cx, cz);
+            return;
+        }
         if (top <= atrium.maxY() + 4) return;                  // no room above the chamber
         RandomSource r = RandomSource.create(BlockPos.asLong(cx, 0, cz));
 

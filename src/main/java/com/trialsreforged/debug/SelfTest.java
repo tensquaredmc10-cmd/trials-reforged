@@ -147,6 +147,17 @@ public final class SelfTest {
                 for (BlockPos q : BlockPos.betweenClosed(altar.offset(-130, 0, -130).atY(-10), altar.offset(130, 0, 130).atY(140)))
                     if (level.isLoaded(q) && level.getBlockState(q).is(ModBlocks.STEAM_VENT)) vents++;
                 out.append("steam vent blocks found: ").append(vents).append('\n');
+                var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getOrThrow(com.trialsreforged.chamber.Chambers.STRUCTURE);
+                var st = level.getChunk(net.minecraft.world.level.ChunkPos.getX(chamberId), net.minecraft.world.level.ChunkPos.getZ(chamberId)).getStartForStructure(holder.value());
+                if (st != null) {
+                    var bb = st.getPieces().get(0).getBoundingBox();
+                    int vx = bb.minX() + 10, vz = bb.minZ() + 2;
+                    out.append("vent spot ").append(vx).append(',').append(vz)
+                            .append(" surface=").append(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, vx, vz))
+                            .append(" floor=").append(level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, vx, vz))
+                            .append(" atriumTop=").append(bb.maxY())
+                            .append(" blockAtSurface=").append(level.getBlockState(new BlockPos(vx, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, vx, vz) - 1, vz))).append('\n');
+                }
             }
             var bosses = level.getEntitiesOfClass(TrialSovereign.class, new net.minecraft.world.phys.AABB(altar == null ? BlockPos.ZERO : altar).inflate(64));
             for (TrialSovereign b : bosses)
