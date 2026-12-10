@@ -84,7 +84,7 @@ trials-reforged/
 | S | **Flooded Vault Wing** | half-flooded cistern (BULB_CODE), sluice (LEVER_ORDER), sunken collapsing walkway | sinks about 3 blocks per room |
 | W | **Collapsed Maze Wing** | random maze with brittle floor + ambush crawlspace, lights hall (LIGHTS_OUT), ambush hall | level, two floors |
 
-Each wing runs corridor → room → corridor → room → corridor → room → corridor → **Wing Core room**. Every room has two optional side doors. These lead to supply rooms, ambush dead ends, or **secret rooms** (cracked wall, wind-charge switch, hidden lever, copper-bulb code), and any that can't fit get sealed with a tuff plug. A ladder shaft under the atrium drops to the **sealed boss arena** near bedrock (floor at Y −57).
+Each wing is a long hallway, built the way vanilla trial chambers are: seven 9-block hallway slices with pots, barrels, spawner nooks and ambush tiles, then the **Wing Core room** at the end. The Wind Wing's hallway climbs two staircases and the Flooded Vault's sinks two. The wing's three rooms open off the hallway's sides through copper-framed doors (slices 3, 4 and 6). Other side doors lead to supply rooms, ambush dead ends or **secret rooms** (cracked wall, wind-charge switch, hidden lever, copper-bulb code), and plenty are sealed, like vanilla's doors to nowhere.
 
 **Loot.** Every table stays vanilla. Only the way you get to it changes:
 
@@ -146,7 +146,7 @@ All templates come from `tools/gen_structures.py`. Edit the script and re-run it
 | `atrium` (start pool) | 35·22·35 | 4 side exits → `<wing>/corridor_1` (priority 8), floor centre ↓ `shaft` (priority 10, aligned) |
 | `shaft` | 5·8·5 | ↑ entry, ↓ `arena`; bottom layer is the **Sovereign Seal** |
 | `arena` | 41·23·41 | ↑ entry at the north edge (ladder up the wall) |
-| `<wing>/corridor_<n>_s<step>` | 7·7·5 | N entry, S exit → `room_<step>` (or `core` after step 3) |
+| `<wing>/hall_<variant>_s<step>` | 9·8·9 (stairs 9·12·9) | N entry, S exit → `hall_<step+1>` (or `core` after step 7, placed first), side doors → `room_<n>` or `side` |
 | `<wing>/room_<type>_s<step>` | 19·11–19·19 | N entry (at entry height), exit → `corridor_<step+1>`, sides → `<wing>/side` |
 | `<wing>/core` | 19·14·19 | N entry only; DOOR gates in the doorway |
 | `<wing>/side_<kind>` | 9·8·16 | N entry (terminal) |
