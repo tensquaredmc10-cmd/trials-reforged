@@ -61,6 +61,23 @@ jobs:
           done
           ls build/clientgametest/screenshots || true
 
+      - name: Make the flythrough video
+        if: always()
+        run: |
+          shopt -s nullglob
+          frames=(build/clientgametest/screenshots/*fly_*.png)
+          if [ ${#frames[@]} -gt 20 ]; then
+            sudo apt-get install -y -q ffmpeg >/dev/null || true
+            mkdir -p /tmp/fly && i=0
+            for f in $(ls build/clientgametest/screenshots/*fly_*.png | sort); do cp "$f" /tmp/fly/$(printf "%05d" $i).png; i=$((i+1)); done
+            DUR=$(python3 -c "print(round($i/15, 2))")
+            ffmpeg -y -loglevel error -framerate 15 -i /tmp/fly/%05d.png \
+              -i src/main/resources/assets/trialsreforged/sounds/music/trial_sovereign.ogg \
+              -filter_complex "[0:v]scale=1280:-2:flags=lanczos,fps=30,format=yuv420p[v];[1:a]atrim=0:$DUR,afade=t=in:d=1.5,afade=t=out:st=$(python3 -c "print(max(0,$DUR-2.5))"):d=2.5,volume=0.8[a]" \
+              -map "[v]" -map "[a]" -c:v libx264 -crf 22 -preset veryfast -c:a aac -b:a 160k -shortest -movflags +faststart flythrough.mp4 || true
+            ls -la flythrough.mp4 || true
+          fi
+
       - name: Save the build log to the ci-log branch (so errors can be read without logging in)
         if: always()
         run: |
