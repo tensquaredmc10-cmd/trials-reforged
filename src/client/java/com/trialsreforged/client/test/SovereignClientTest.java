@@ -34,10 +34,10 @@ public class SovereignClientTest implements FabricClientGameTest {
             for (int i = 0; i < blocks.length; i++)
                 s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~4 trialsreforged:" + blocks[i]);
             ctx.runOnClient(mc -> mc.options.hideGui = true);
-            s.runCommand("execute as @p at @s run tp @s ~ ~1 ~ 0 40");
+            s.runCommand("execute as @p at @s run tp @s ~-0.5 ~2.2 ~-1 0 30");
             ctx.waitTicks(40);
             ctx.takeScreenshot("blocks");
-            s.runCommand("execute as @p at @s run tp @s ~ ~-1 ~ 0 25");
+            s.runCommand("execute as @p at @s run tp @s ~0.5 ~-2.2 ~1 0 25");
             for (int i = 0; i < blocks.length; i++)
                 s.runCommand("execute as @p at @s run setblock ~" + (i - 5) + " ~ ~5 minecraft:air");
             s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 -12");
