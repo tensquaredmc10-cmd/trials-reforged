@@ -53,5 +53,76 @@ public class SovereignClientTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             ctx.takeScreenshot("sovereign_close");
         }
+        // A normal world: hold a Trial Compass, then photograph a real Reforged chamber.
+        try (TestSingleplayerContext sp = ctx.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(c -> {
+                    c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
+                    c.setSeed("20261210");
+                }).create()) {
+            sp.getClientWorld().waitForChunksRender();
+            TestServerContext s = sp.getServer();
+            s.runCommand("gamerule doDaylightCycle false");
+            s.runCommand("time set noon");
+            s.runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 10");
+            // compass aimed at a point 30 blocks east of the player (east = to the left when facing south)
+            s.runCommand("clear @p");
+            s.runCommand("give @p trialsreforged:trial_compass");
+            s.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+            s.runOnServer(server -> {
+                var p = server.getPlayerList().getPlayers().get(0);
+                p.getInventory().setSelectedSlot(0);
+                var stack = p.getInventory().getItem(0);
+                stack.set(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER, new net.minecraft.world.item.component.LodestoneTracker(
+                        java.util.Optional.of(net.minecraft.core.GlobalPos.of(p.level().dimension(), p.blockPosition().east(30))), false));
+            });
+            ctx.runOnClient(mc -> mc.options.hideGui = false);
+            ctx.waitTicks(30);
+            ctx.takeScreenshot("compass_in_hand");
+            ctx.runOnClient(mc -> mc.options.hideGui = true);
+
+            int[] spots = s.computeOnServer(server -> {
+                var level = server.overworld();
+                var holder = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                        .getOrThrow(com.trialsreforged.chamber.Chambers.STRUCTURE);
+                var found = level.getChunkSource().getGenerator().findNearestMapStructure(level,
+                        net.minecraft.core.HolderSet.direct(holder), net.minecraft.core.BlockPos.ZERO, 100, false);
+                if (found == null) return new int[0];
+                var bp = found.getFirst();
+                var start = level.getChunk(bp.getX() >> 4, bp.getZ() >> 4).getStartForStructure(holder.value());
+                if (start == null) return new int[0];
+                int[] out = new int[9];
+                java.util.Arrays.fill(out, Integer.MIN_VALUE);
+                for (var piece : start.getPieces()) {
+                    String n = piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe ? pe.getElement().toString() : "";
+                    var b = piece.getBoundingBox();
+                    int slot = n.contains("atrium") ? 0 : n.contains("arena") ? 3 : (n.contains("room_") && out[6] == Integer.MIN_VALUE) ? 6 : -1;
+                    if (slot >= 0 && out[slot] == Integer.MIN_VALUE) {
+                        out[slot] = b.getCenter().getX(); out[slot + 1] = b.minY(); out[slot + 2] = b.getCenter().getZ();
+                    }
+                }
+                return out;
+            });
+            if (spots.length == 9) {
+                if (spots[0] != Integer.MIN_VALUE) {
+                    s.runCommand("tp @p " + (spots[0] - 13) + " " + (spots[1] + 10) + " " + (spots[2] - 13) + " -45 25");
+                    ctx.waitTicks(100);
+                    sp.getClientWorld().waitForChunksRender();
+                    ctx.takeScreenshot("chamber_atrium");
+                }
+                if (spots[6] != Integer.MIN_VALUE) {
+                    s.runCommand("tp @p " + spots[6] + " " + (spots[7] + 6) + " " + (spots[8] - 7) + " 0 30");
+                    ctx.waitTicks(80);
+                    sp.getClientWorld().waitForChunksRender();
+                    ctx.takeScreenshot("chamber_room");
+                }
+                if (spots[3] != Integer.MIN_VALUE) {
+                    s.runCommand("tp @p " + spots[3] + " " + (spots[4] + 11) + " " + (spots[5] - 15) + " 0 25");
+                    s.runCommand("summon trialsreforged:trial_sovereign " + spots[3] + " " + (spots[4] + 5) + " " + spots[5] + " {Rotation:[180f,0f]}");
+                    ctx.waitTicks(100);
+                    sp.getClientWorld().waitForChunksRender();
+                    ctx.takeScreenshot("chamber_arena");
+                }
+            }
+        }
     }
 }

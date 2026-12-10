@@ -23,7 +23,13 @@ public final class ModItems {
 
     private static final List<Item> ALL = new ArrayList<>();
 
+    public static Item TRIAL_COMPASS;
+
     public static void init() {
+        Identifier compassId = TrialsReforged.id("trial_compass");
+        TRIAL_COMPASS = Registry.register(BuiltInRegistries.ITEM, compassId, new com.trialsreforged.item.TrialCompassItem(
+                new Item.Properties().setId(ResourceKey.create(Registries.ITEM, compassId)).stacksTo(1)));
+        ALL.add(TRIAL_COMPASS);
         for (Block b : ModBlocks.ALL) {
             Identifier id = BuiltInRegistries.BLOCK.getKey(b);
             Item item = new BlockItem(b, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).useBlockDescriptionPrefix());

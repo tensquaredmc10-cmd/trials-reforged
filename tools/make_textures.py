@@ -374,10 +374,74 @@ def models():
         ]})
 
 
+def trial_compass():
+    """32 frames of the Trial Compass: a copper case, a dark tuff dial with tick marks, a brass pivot and an
+    ember-red needle. Frame 16 points straight up (vanilla convention); each frame turns 1/32 clockwise."""
+    item_tex = os.path.join(ROOT, "textures", "item")
+    item_models = os.path.join(ROOT, "models", "item")
+    os.makedirs(item_tex, exist_ok=True)
+    os.makedirs(item_models, exist_ok=True)
+    r = random.Random(3)
+    base = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    bp = base.load()
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d < 6.0:
+                bp[x, y] = (*TUFF[1 if r.random() > 0.3 else 0], 255)
+            elif d < 7.0:
+                bp[x, y] = (*(COP[3] if (x + y) < 15 else COP[1]), 255)
+            elif d < 7.7:
+                bp[x, y] = (*COP[0], 255)
+    for k in range(8):  # tick marks
+        a = math.radians(k * 45)
+        x, y = 7.5 + math.sin(a) * 5.2, 7.5 - math.cos(a) * 5.2
+        bp[int(round(x - 0.5)), int(round(y - 0.5))] = (*BRASS[3], 255)
+    bp[7, 1] = (*EMBER[3], 255); bp[8, 1] = (*EMBER[3], 255)  # north mark on the rim
+    entries_lode, entries_none = [], []
+    for f in range(32):
+        img = base.copy()
+        p = img.load()
+        ang = math.radians((f - 16) * 360 / 32)
+        dx, dy = math.sin(ang), -math.cos(ang)
+        for i in range(1, 16):
+            t = i / 3.0
+            if t > 5.2: break
+            x, y = 7.5 + dx * t, 7.5 + dy * t
+            p[int(x), int(y)] = (*(EMBER[2] if t < 3.5 else EMBER[4]), 255)
+        for i in range(1, 9):
+            t = i / 3.0
+            if t > 2.6: break
+            x, y = 7.5 - dx * t, 7.5 - dy * t
+            p[int(x), int(y)] = (*IRON[2], 255)
+        for (x, y) in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            p[x, y] = (*BRASS[4 if (x, y) == (7, 7) else 2], 255)
+        name = f"trial_compass_{f:02d}"
+        img.save(os.path.join(item_tex, name + ".png"))
+        with open(os.path.join(item_models, name + ".json"), "w") as fh:
+            json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{name}"}}, fh)
+        if f == 16:
+            SHEET.append(("trial_compass", img.copy()))
+    def entries():
+        out = [{"threshold": 0.0, "model": {"type": "minecraft:model", "model": f"{NS}:item/trial_compass_16"}}]
+        for k in range(1, 32):
+            out.append({"threshold": k - 0.5, "model": {"type": "minecraft:model", "model": f"{NS}:item/trial_compass_{(16 + k) % 32:02d}"}})
+        out.append({"threshold": 31.5, "model": {"type": "minecraft:model", "model": f"{NS}:item/trial_compass_16"}})
+        return out
+    definition = {"model": {
+        "type": "minecraft:condition", "property": "minecraft:has_component", "component": "minecraft:lodestone_tracker",
+        "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:compass", "target": "lodestone", "scale": 32.0, "entries": entries()},
+        "on_false": {"type": "minecraft:range_dispatch", "property": "minecraft:compass", "target": "none", "scale": 32.0, "entries": entries()},
+    }}
+    with open(os.path.join(ROOT, "items", "trial_compass.json"), "w") as fh:
+        json.dump(definition, fh, indent=1)
+
+
 def main():
     trial_gate(); sovereign_seal(); warded_overlay(); cracked_overlay(); brittle_overlay(); brittle_cracking()
     wind_vent_top(); wind_vent_side(); wing_core_parts(); altar_parts(); emitter_glow()
     models()
+    trial_compass()
     for old in ("wing_core.png", "wing_core_top.png", "trial_gate_open.png"):
         p = os.path.join(ROOT, "textures", "block", old)
         if os.path.exists(p):

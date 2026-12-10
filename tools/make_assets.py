@@ -113,7 +113,7 @@ for n in BLOCKS:
     wj(os.path.join(A, "items", n + ".json"), {"model": {"type": "minecraft:model", "model": f"{NS}:block/{n}"}})
 
 # ---------------------------------------------------------------------------------------------- lang
-lang = {"itemGroup.trialsreforged": "Trials Reforged", "entity.trialsreforged.trial_sovereign": "The Trial Sovereign"}
+lang = {"itemGroup.trialsreforged": "Trials Reforged", "item.trialsreforged.trial_compass": "Trial Compass", "entity.trialsreforged.trial_sovereign": "The Trial Sovereign"}
 for n, v in BLOCKS.items():
     lang[f"block.{NS}.{n}"] = v
 ADV = {
@@ -180,6 +180,12 @@ adv("root", None, "minecraft:trial_key", {"entered": {"trigger": "minecraft:loca
 for w, item in (("wind", "minecraft:breeze_rod"), ("forge", "minecraft:copper_block"), ("flooded", "minecraft:heart_of_the_sea"), ("maze", "minecraft:tuff_bricks")):
     adv(f"wing_{w}", "root", item, {"cleared": imp})
 adv("all_wings", "wing_maze", "minecraft:trial_key", {w: imp for w in ("wind", "forge", "flooded", "maze")}, frame="goal")
+wj(os.path.join(D, "advancement", "recipes", "trial_compass.json"), {
+    "parent": "minecraft:recipes/root",
+    "criteria": {"has_compass": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:compass"}]}},
+                 "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{NS}:trial_compass"}}},
+    "requirements": [["has_compass", "has_the_recipe"]],
+    "rewards": {"recipes": [f"{NS}:trial_compass"]}})
 adv("puzzle_solved", "root", "minecraft:lever", {"solved": imp})
 adv("secret_found", "root", "minecraft:target", {"found": imp}, hidden=True)
 adv("secrets_all", "secret_found", "minecraft:copper_bulb", {k: imp for k in ("cracked", "wind", "lever", "bulb")}, frame="challenge", hidden=True)
