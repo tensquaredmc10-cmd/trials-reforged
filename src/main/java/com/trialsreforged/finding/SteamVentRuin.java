@@ -62,10 +62,11 @@ final class SteamVentRuin {
     private static boolean built(ServerLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         if (s.isAir() || chamberBlock(s)) return false;
-        if (level.getBlockEntity(p) != null) return true;
         String path = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
-        for (String k : BUILT) if (path.contains(k)) return true;
-        return false;
+        boolean hit = level.getBlockEntity(p) != null;
+        for (String k : BUILT) if (path.contains(k)) hit = true;
+        if (hit) com.trialsreforged.TrialsReforged.LOG.info("Steam vent site blocked by {} at {}", path, p);
+        return hit;
     }
 
     static void build(ServerLevel level, BoundingBox atrium) {
