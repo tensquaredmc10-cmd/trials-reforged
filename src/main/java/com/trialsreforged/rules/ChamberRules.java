@@ -156,12 +156,21 @@ public final class ChamberRules {
         }
     }
 
+    /** The vanilla "Minecraft: Trial(s) Edition" advancement looks for vanilla chambers, so grant it in ours too. */
+    private static void grantVanillaTrialsAdvancement(ServerPlayer p) {
+        net.minecraft.advancements.AdvancementHolder h = p.level().getServer().getAdvancements()
+                .get(net.minecraft.resources.Identifier.withDefaultNamespace("adventure/minecraft_trials_edition"));
+        if (h == null || p.getAdvancements().getOrStartProgress(h).isDone()) return;
+        for (String criterion : h.value().criteria().keySet()) p.getAdvancements().award(h, criterion);
+    }
+
     /** Inside a chamber whose Sovereign still stands, a Trial Omen is paused (not lost) and returned when you leave. */
     private static void omenGuard(ServerLevel level, ServerPlayer p) {
         if (!TRConfig.get().rules.ominousNeedsBoss) return;
         String uuid = p.getStringUUID();
         ChamberData data = ChamberData.get(level);
         OptionalLong id = Chambers.at(level, p.blockPosition());
+        if (id.isPresent()) grantVanillaTrialsAdvancement(p);
         boolean locked = id.isPresent() && !data.chamber(id.getAsLong()).bossDefeated;
         MobEffectInstance omen = p.getEffect(MobEffects.TRIAL_OMEN);
         if (locked && omen != null) {

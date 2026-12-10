@@ -88,8 +88,8 @@ public class SovereignAltarBlockEntity extends BlockEntity {
         }
         TrialSovereign boss = ModEntities.TRIAL_SOVEREIGN.create(level, EntitySpawnReason.TRIGGERED);
         if (boss == null) return;
-        BlockPos home = worldPosition.above(2);
-        boss.snapTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, player.getYRot() + 180f, 0f);
+        BlockPos home = worldPosition.above(); // the altar is set into the arena floor
+        boss.snapTo(home.getX() + 0.5, home.getY() + 0.2, home.getZ() + 0.5, player.getYRot() + 180f, 0f);
         boss.setHome(home, id.isPresent() ? id.getAsLong() : Long.MIN_VALUE);
         level.addFreshEntity(boss);
         level.playSound(null, worldPosition, ModSounds.SOVEREIGN_AWAKEN, SoundSource.HOSTILE, 3f, 1f);

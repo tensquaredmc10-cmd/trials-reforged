@@ -189,6 +189,7 @@ public class WingCoreBlockEntity extends BlockEntity {
         Vec3 top = Vec3.atCenterOf(worldPosition).add(0, 0.9, 0);
         TRUtil.dropLoot(level, ominous ? "spawners/ominous/trial_chamber/key" : "spawners/trial_chamber/key", top);
         TrialGateBlock.setGates(level, worldPosition, ROOM_RADIUS, TrialGateBlock.Kind.DOOR, true);
+        TrialGateBlock.setGates(level, worldPosition, ROOM_RADIUS, TrialGateBlock.Kind.LOCK, true); // the core room's own vault
         level.playSound(null, worldPosition, ModSounds.WING_CLEAR, SoundSource.BLOCKS, 1.6f, 1.0f);
         level.sendParticles(ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER_OMINOUS, top.x, top.y, top.z, 40, 0.6, 0.6, 0.6, 0.05);
         cooldownUntil = level.getGameTime() + 20L * 60 * TRConfig.get().wingCooldownMinutes;

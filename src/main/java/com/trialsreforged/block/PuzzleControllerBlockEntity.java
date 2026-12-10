@@ -119,7 +119,8 @@ public class PuzzleControllerBlockEntity extends BlockEntity {
         for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-radius, -radius, -radius), worldPosition.offset(radius, radius, radius))) {
             BlockState s = level.getBlockState(p);
             Block b = s.getBlock();
-            if (b instanceof CopperBulbBlock) bulbs.add(p.immutable());
+            int dy = p.getY() - worldPosition.getY();
+            if (b instanceof CopperBulbBlock) { if (dy >= 0 && dy <= 7) bulbs.add(p.immutable()); } // ceiling lights are not part of the puzzle
             else if (b instanceof LeverBlock) levers.add(p.immutable());
             else if (b instanceof TargetBlock) targets.add(p.immutable());
             else if (b instanceof PistonBaseBlock) pistons.add(p.immutable());
