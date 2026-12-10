@@ -896,14 +896,15 @@ def corridor(wing, step, variant):
 # ============================================================================ hallways (the spine of every wing)
 
 HALL_STEPS = 6                      # hallway slices per wing, then the wing core
-ROOM_STEPS = {2: 1, 4: 2, 6: 3}     # hallway step -> the wing room that opens off its west side
+ROOM_STEPS = {3: (1, "w"), 5: (2, "e"), 6: (3, "w")}   # hallway step -> (wing room, which side it opens off)
+STAIR_STEPS = (2, 4)                # where the Wind Wing climbs and the Flooded Vault sinks
 
 
 def hall(wing, step, variant):
     """9 x 8 x 9 hallway slice, the way vanilla trial chambers are built: a long tuff hallway with doors off its sides.
     Variants: plain, spawner, ambush, vented (wind), flooded (water gutters), rise / sink (a 9 x 12 x 9 staircase slice
-    that climbs or drops 4 blocks; wind climbs, the flooded wing sinks). The west door of steps 2, 4 and 6 opens into the
-    wing's rooms; every other side door leads to a supply room, an ambush, a secret, or is sealed."""
+    that climbs or drops 4 blocks; wind climbs, the flooded wing sinks). A side door of steps 3, 5 and 6 opens into the
+    wing's rooms (see ROOM_STEPS); every other side door leads to a supply room, an ambush, a secret, or is sealed."""
     p = PAL[wing]
     stairs_ = variant in ("rise", "sink")
     H = 12 if stairs_ else 8
@@ -948,9 +949,11 @@ def hall(wing, step, variant):
         elif variant == "flooded" and wing == "flooded":
             for x in (1, 2, 6, 7):
                 t.fill(x, 0, 1, x, 0, 7, "water[level=0]")
-        west = f"{NS}:{wing}/room_{ROOM_STEPS[step]}" if step in ROOM_STEPS else f"{NS}:{wing}/side"
-        t.jigsaw(0, 1, 4, "west_up", pool=west, priority=6 if step in ROOM_STEPS else 0)
-        t.jigsaw(8, 1, 4, "east_up", pool=f"{NS}:{wing}/side")
+        room = ROOM_STEPS.get(step)
+        west = f"{NS}:{wing}/room_{room[0]}" if room and room[1] == "w" else f"{NS}:{wing}/side"
+        east = f"{NS}:{wing}/room_{room[0]}" if room and room[1] == "e" else f"{NS}:{wing}/side"
+        t.jigsaw(0, 1, 4, "west_up", pool=west, priority=6 if room and room[1] == "w" else 0)
+        t.jigsaw(8, 1, 4, "east_up", pool=east, priority=6 if room and room[1] == "e" else 0)
     t.set(4, H - 1, 4, p["light"])
     t.set(4, H - 1, 2, emitter(THEME[wing]))
     t.jigsaw(4, entry_y, 0, "north_up")
@@ -1265,7 +1268,7 @@ def main():
     for wing in WINGS:
         for step in range(1, HALL_STEPS + 1):
             locs = []
-            if step in (3, 5) and wing in ("wind", "flooded"):
+            if step in STAIR_STEPS and wing in ("wind", "flooded"):
                 v = "rise" if wing == "wind" else "sink"
                 locs.append((hall(wing, step, v).save(f"{wing}/hall_{v}_s{step}"), 1)); count += 1
             else:
@@ -1302,7 +1305,7 @@ def main():
         base = os.path.join(d, "data")
         # shorter wings: the hallway ends at the wing core after room N
         for wing in WINGS:
-            pool(f"{wing}/hall_{rooms * 2 + 1}", [(f"{NS}:{wing}/core", 1)], base=base)
+            pool(f"{wing}/hall_{4 if rooms == 1 else 6}", [(f"{NS}:{wing}/core", 1)], base=base)
         structure_json(base, size_depth=20, distance=96 if rooms == 2 else 72)
     d = os.path.join(rp, "spawner_keys")
     pack_meta(d, "Trials Reforged: spawners eject keys like vanilla")
