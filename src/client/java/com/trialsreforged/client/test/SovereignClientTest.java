@@ -13,6 +13,11 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 public class SovereignClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        // software rendering in CI is slow: keep the world small so it loads in time
+        ctx.runOnClient(mc -> {
+            mc.options.renderDistance().set(4);
+            mc.options.simulationDistance().set(5);
+        });
         try (TestSingleplayerContext sp = ctx.worldBuilder()
                 .adjustSettings(c -> c.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
             sp.getClientWorld().waitForChunksRender();
