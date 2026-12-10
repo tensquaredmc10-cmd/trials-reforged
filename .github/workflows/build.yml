@@ -52,7 +52,13 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-utils
           mkdir -p build/clientgametest
-          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientgametest ${{ steps.v.outputs.args }} 2>&1 | tee client.log || true
+          # software rendering sometimes misses the world-load timeout: try up to three times
+          for attempt in 1 2 3; do
+            rm -rf build/clientgametest/screenshots
+            timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientgametest ${{ steps.v.outputs.args }} > client.log 2>&1 || true
+            ls build/clientgametest/screenshots/*sovereign_close* >/dev/null 2>&1 && break
+            echo "client test attempt $attempt did not finish"
+          done
           ls build/clientgametest/screenshots || true
 
       - name: Save the build log to the ci-log branch (so errors can be read without logging in)
