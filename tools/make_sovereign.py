@@ -54,14 +54,18 @@ bone("root", None, [0, 0, 0])
 bone("vortex_core", "root", [0, 0, 0])
 for y, w, h in ((0, 4, 7), (7, 6, 8), (15, 8, 9), (24, 10, 8)):
     centred("vortex_core", 0, y, 0, w, h, w, "windcore")
-for i, (y, r, blade) in enumerate([(2, 5, 5), (9, 8, 7), (17, 11, 8), (25, 14, 9)]):
+for i, (y, r) in enumerate([(2, 5), (9, 8), (17, 11), (25, 15)]):
+    # axis-aligned square ring with open corners (no cube rotations, so it looks the same in every renderer);
+    # each ring spins on its own bone, which reads as swirling wind
     name = f"vortex_{i}"
     bone(name, "root", [0, y, 0])
-    for k in range(8):
-        a = math.radians(k * 45)
-        cx, cz = math.cos(a) * r, math.sin(a) * r
-        cube(name, [cx - blade / 2, y, cz - 0.5], [blade, 3, 1], "wind",
-             rotation=[0, -(k * 45) - 90, 14], pivot=[cx, y + 1.5, cz])
+    L = 2 * r - 4
+    cube(name, [-r + 2, y, -r], [L, 2, 2], "wind")            # north bar
+    cube(name, [-r + 2, y + 1, r - 2], [L, 2, 2], "wind")     # south bar (slightly higher: a spiral step)
+    cube(name, [-r, y + 2, -r + 2], [2, 2, L], "wind")        # west bar
+    cube(name, [r - 2, y + 3, -r + 2], [2, 2, L], "wind")     # east bar
+    for sx, sz in ((1, 1), (-1, -1)):                          # streamers flicking off two corners
+        cube(name, [sx * (r - 1) - 1, y + 4, sz * (r - 1) - 1], [2, 1, 2], "windcore")
 
 # --- body (pivot at the waist so the whole upper body can lean)
 bone("body", "root", [0, 32, 0])
